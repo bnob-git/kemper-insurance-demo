@@ -93,3 +93,36 @@ Feature: Login Negative Scenarios
     And the user clicks the Sign In button
     Then an error message "Invalid email or password" should be displayed
     And the user should remain on the login page
+
+  # ---------------------------------------------------------------------------
+  # Scenario 9: Customer cannot access agent-only pages (Gap: AC-003)
+  # ---------------------------------------------------------------------------
+  @security @role-access @tc-fr001-008
+  Scenario: Customer cannot access agent-only policy creation page
+    Given a valid customer account exists with email "michael.chen@gmail.com"
+    When the user enters email "michael.chen@gmail.com" and password "Customer@Pass2024#"
+    And the user clicks the Sign In button
+    And the user attempts to navigate to the policy creation page
+    Then access should be denied to the policy creation page
+    And the user should see an unauthorized access message
+
+  # ---------------------------------------------------------------------------
+  # Scenario 10: XSS payload in login fields is rejected (Gap: Security)
+  # ---------------------------------------------------------------------------
+  @security @xss @tc-fr001-038
+  Scenario: XSS payload in email field is safely rejected
+    When the user enters email "<script>alert('xss')</script>" and password "SomePassword123!"
+    And the user clicks the Sign In button
+    Then an error message "Invalid email or password" should be displayed
+    And the user should remain on the login page
+
+  # ---------------------------------------------------------------------------
+  # Scenario 11: Login when authentication service is unavailable (Gap: Exception)
+  # ---------------------------------------------------------------------------
+  @exception @tc-fr001-034
+  Scenario: Login attempt shows error when authentication service is unavailable
+    Given the authentication service is unavailable
+    When the user enters email "sarah.johnson@kemper-agent.com" and password "Agent@Secure2024!"
+    And the user clicks the Sign In button
+    Then a service unavailable error message should be displayed
+    And the user should remain on the login page
