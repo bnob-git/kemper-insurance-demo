@@ -357,4 +357,35 @@ public class DashboardPage extends BasePage {
     public boolean isPaymentDueAlertDisplayed() {
         return isElementVisible(paymentDueAlert);
     }
+
+    // ---------------------------------------------------------------
+    // Count tile interactions (Session 4 additions)
+    // ---------------------------------------------------------------
+
+    /**
+     * Returns true if a specific policy summary count tile is displayed.
+     */
+    public boolean isCountTileDisplayed(String tileName) {
+        By tileLocator = By.cssSelector("[data-testid='count-tile-" +
+            tileName.toLowerCase().replace(" ", "-") + "']");
+        return isElementVisible(tileLocator);
+    }
+
+    /**
+     * Clicks a specific count tile by name (e.g., "Active Policies").
+     */
+    public void clickCountTile(String tileName) {
+        logger.info("Clicking count tile: " + tileName);
+        By tileLocator = By.cssSelector("[data-testid='count-tile-" +
+            tileName.toLowerCase().replace(" ", "-") + "']");
+        clickElement(tileLocator);
+        waitForLoadingSpinnerToDisappear();
+    }
+
+    /**
+     * Returns the dashboard container text content for generic assertions.
+     */
+    public String getDashboardText() {
+        return getElementText(dashboardContainer);
+    }
 }
