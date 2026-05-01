@@ -1,0 +1,235 @@
+<div class="claim-submit-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1><mat-icon>add_circle</mat-icon> File a New Claim</h1>
+    <p class="subtitle">Complete the form below to submit an insurance claim.</p>
+  </div>
+
+  <!-- Success State -->
+  @if (submitSuccess()) {
+    <mat-card class="success-card">
+      <mat-card-content>
+        <mat-icon class="success-icon">check_circle</mat-icon>
+        <h2>Claim Submitted Successfully!</h2>
+        <p class="lead">
+          Your claim number is: <strong>{{ submittedClaim()!.claimNumber }}</strong>
+        </p>
+        <p class="info">
+          An adjuster will be assigned to your claim within 24-48 business hours.
+          You'll receive a confirmation email at
+          <strong>{{ contactForm.get('contactEmail')?.value }}</strong>.
+        </p>
+
+        <div class="success-details">
+          <div>
+            <strong>Date of Loss:</strong><br />
+            {{ submittedClaim()!.dateOfLoss | date:'mediumDate' }}
+          </div>
+          <div>
+            <strong>Estimated Amount:</strong><br />
+            {{ submittedClaim()!.amount | currency }}
+          </div>
+        </div>
+
+        <div class="success-actions">
+          <button mat-raised-button color="primary" (click)="goToClaims()">
+            <mat-icon>list</mat-icon> View My Claims
+          </button>
+          <button mat-stroked-button (click)="startNewClaim()">
+            <mat-icon>add</mat-icon> File Another Claim
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Claim Form -->
+  @if (!submitSuccess()) {
+    <mat-stepper linear #stepper>
+      <!-- Step 1: Incident Details -->
+      <mat-step [stepControl]="incidentForm" label="Incident Details">
+        <form [formGroup]="incidentForm">
+          <mat-card>
+            <mat-card-header>
+              <mat-card-title><mat-icon>info</mat-icon> Incident Details</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Select Policy</mat-label>
+                <mat-select formControlName="policyNumber" (selectionChange)="onPolicySelected()">
+                  @for (policy of availablePolicies(); track policy.id) {
+                    <mat-option [value]="policy.policyNumber">
+                      {{ policy.policyNumber }} - {{ policy.coverageType }} - {{ policy.description }}
+                    </mat-option>
+                  }
+                </mat-select>
+                @if (incidentForm.get('policyNumber')?.hasError('required')) {
+                  <mat-error>Please select a policy.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Policy Type</mat-label>
+                <input matInput formControlName="policyType" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Claimant Name</mat-label>
+                <input matInput formControlName="claimantName" />
+                @if (incidentForm.get('claimantName')?.hasError('required')) {
+                  <mat-error>Claimant name is required.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Date of Loss</mat-label>
+                <input matInput [matDatepicker]="picker" formControlName="dateOfLoss" />
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                @if (incidentForm.get('dateOfLoss')?.hasError('required')) {
+                  <mat-error>Date of loss is required.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Description of Incident</mat-label>
+                <textarea
+                  matInput
+                  formControlName="description"
+                  rows="4"
+                  placeholder="Please provide a detailed description of the incident (at least 20 characters)..."
+                ></textarea>
+                @if (incidentForm.get('description')?.hasError('required')) {
+                  <mat-error>Description is required.</mat-error>
+                }
+                @if (incidentForm.get('description')?.hasError('minlength')) {
+                  <mat-error>Please provide at least 20 characters.</mat-error>
+                }
+              </mat-form-field>
+            </mat-card-content>
+          </mat-card>
+
+          <div class="step-actions">
+            <button mat-raised-button color="primary" matStepperNext [disabled]="incidentForm.invalid">
+              Next <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </form>
+      </mat-step>
+
+      <!-- Step 2: Damage & Estimates -->
+      <mat-step [stepControl]="damageForm" label="Damage & Estimates">
+        <form [formGroup]="damageForm">
+          <mat-card>
+            <mat-card-header>
+              <mat-card-title><mat-icon>assessment</mat-icon> Damage & Estimates</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Location of Incident</mat-label>
+                <input matInput formControlName="location" placeholder="Address or location description" />
+                @if (damageForm.get('location')?.hasError('required')) {
+                  <mat-error>Location is required.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Estimated Damage Amount ($)</mat-label>
+                <input matInput type="number" formControlName="estimatedAmount" placeholder="0.00" />
+                @if (damageForm.get('estimatedAmount')?.hasError('required')) {
+                  <mat-error>Estimated amount is required.</mat-error>
+                }
+                @if (damageForm.get('estimatedAmount')?.hasError('min')) {
+                  <mat-error>Amount must be greater than zero.</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="checkbox-group">
+                <mat-checkbox formControlName="injuriesReported">
+                  Were there any injuries reported?
+                </mat-checkbox>
+
+                <mat-checkbox formControlName="policeReportFiled">
+                  Was a police report filed?
+                </mat-checkbox>
+              </div>
+
+              @if (damageForm.get('policeReportFiled')?.value) {
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Police Report Number</mat-label>
+                  <input matInput formControlName="policeReportNumber" />
+                </mat-form-field>
+              }
+            </mat-card-content>
+          </mat-card>
+
+          <div class="step-actions">
+            <button mat-stroked-button matStepperPrevious>
+              <mat-icon>arrow_back</mat-icon> Back
+            </button>
+            <button mat-raised-button color="primary" matStepperNext [disabled]="damageForm.invalid">
+              Next <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </form>
+      </mat-step>
+
+      <!-- Step 3: Contact & Review -->
+      <mat-step [stepControl]="contactForm" label="Contact & Review">
+        <form [formGroup]="contactForm">
+          <mat-card>
+            <mat-card-header>
+              <mat-card-title><mat-icon>contact_phone</mat-icon> Contact & Review</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Phone Number</mat-label>
+                <input matInput formControlName="contactPhone" placeholder="(555) 555-0000" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Email Address</mat-label>
+                <input matInput type="email" formControlName="contactEmail" />
+                @if (contactForm.get('contactEmail')?.hasError('email')) {
+                  <mat-error>Please enter a valid email address.</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="radio-group">
+                <label>Preferred Contact Method</label>
+                <mat-radio-group formControlName="preferredContact">
+                  <mat-radio-button value="email">Email</mat-radio-button>
+                  <mat-radio-button value="phone">Phone</mat-radio-button>
+                </mat-radio-group>
+              </div>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Additional Notes</mat-label>
+                <textarea matInput formControlName="additionalNotes" rows="3"></textarea>
+              </mat-form-field>
+            </mat-card-content>
+          </mat-card>
+
+          <div class="step-actions">
+            <button mat-stroked-button matStepperPrevious>
+              <mat-icon>arrow_back</mat-icon> Back
+            </button>
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="submitClaim()"
+              [disabled]="isSubmitting() || contactForm.invalid"
+            >
+              @if (isSubmitting()) {
+                <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
+                Submitting...
+              } @else {
+                <mat-icon>send</mat-icon> Submit Claim
+              }
+            </button>
+          </div>
+        </form>
+      </mat-step>
+    </mat-stepper>
+  }
+</div>
