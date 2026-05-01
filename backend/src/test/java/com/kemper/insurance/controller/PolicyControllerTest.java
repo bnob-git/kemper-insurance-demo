@@ -8,12 +8,12 @@ import com.kemper.insurance.model.dto.PolicyDTO;
 import com.kemper.insurance.model.entity.Policy;
 import com.kemper.insurance.service.ClaimService;
 import com.kemper.insurance.service.PolicyService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -39,30 +39,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Unit tests for PolicyController.
- *
- * LEGACY: JUnit 4 (@RunWith, @Before, @Test).
- *
- * Migration to JUnit 5 (Spring Boot 3.x):
- *   - @RunWith(MockitoJUnitRunner.class) → @ExtendWith(MockitoExtension.class)
- *   - @Before                            → @BeforeEach
- *   - @Test (org.junit.Test)             → @Test (org.junit.jupiter.api.Test)
- *   - Remove junit 4 from pom.xml; spring-boot-starter-test includes JUnit 5
- *
- * Migration to Spring Boot test style (@SpringBootTest / @WebMvcTest):
- *   - Replace manual MockMvc setup with @WebMvcTest(PolicyController.class)
- *   - Auto-injects MockMvc, auto-registers message converters
- *   - @MockBean instead of @Mock + @InjectMocks
- *
- * LEGACY: Manual MockMvc standalone setup without security filter chain.
- * Migration: @WebMvcTest includes full security context (can be disabled with
- * @AutoConfigureMockMvc(addFilters = false) or configured with @WithMockUser).
- */
-@RunWith(MockitoJUnitRunner.class)
-public class PolicyControllerTest {
+@ExtendWith(MockitoExtension.class)
+class PolicyControllerTest {
 
-    // LEGACY: @Mock + @InjectMocks pattern (still valid but see Boot migration note above)
     @Mock
     private PolicyService policyService;
 
@@ -74,21 +53,16 @@ public class PolicyControllerTest {
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
-
-    // LEGACY: Test data fixtures built manually in setUp
     private PolicyDTO testPolicyDTO;
 
-    // LEGACY: @Before (JUnit 4) → @BeforeEach (JUnit 5)
-    @Before
-    public void setUp() {
-        // LEGACY: Manual MockMvc standalone setup — no Spring context loaded
+    @BeforeEach
+    void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(policyController).build();
 
         objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
         objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-        // Build test fixture
         testPolicyDTO = new PolicyDTO();
         testPolicyDTO.setId(1L);
         testPolicyDTO.setPolicyNumber("KP-000001");
@@ -102,17 +76,11 @@ public class PolicyControllerTest {
         testPolicyDTO.setStatus(Policy.PolicyStatus.ACTIVE);
     }
 
-    // --------------------------------------------------------
-    // GET /api/policies
-    // --------------------------------------------------------
-
     @Test
-    public void getAllPolicies_ReturnsListOfPolicies() throws Exception {
-        // Arrange
+    void getAllPolicies_ReturnsListOfPolicies() throws Exception {
         List<PolicyDTO> policies = Arrays.asList(testPolicyDTO);
         when(policyService.getAllPolicies()).thenReturn(policies);
 
-        // Act & Assert
         mockMvc.perform(get("/api/policies")
                 .contentType(MediaType.APPLICATION_JSON))
                .andExpect(status().isOk())
@@ -125,7 +93,7 @@ public class PolicyControllerTest {
     }
 
     @Test
-    public void getAllPolicies_WhenEmpty_ReturnsEmptyList() throws Exception {
+    void getAllPolicies_WhenEmpty_ReturnsEmptyList() throws Exception {
         when(policyService.getAllPolicies()).thenReturn(Collections.emptyList());
 
         mockMvc.perform(get("/api/policies"))
@@ -135,7 +103,7 @@ public class PolicyControllerTest {
     }
 
     @Test
-    public void getAllPolicies_WithHolderId_CallsGetByHolder() throws Exception {
+    void getAllPolicies_WithHolderId_CallsGetByHolder() throws Exception {
         List<PolicyDTO> policies = Arrays.asList(testPolicyDTO);
         when(policyService.getPoliciesByHolder(3L)).thenReturn(policies);
 
@@ -147,12 +115,8 @@ public class PolicyControllerTest {
         verify(policyService, times(0)).getAllPolicies();
     }
 
-    // --------------------------------------------------------
-    // GET /api/policies/{id}
-    // --------------------------------------------------------
-
     @Test
-    public void getPolicyById_WhenExists_ReturnsPolicyDTO() throws Exception {
+    void getPolicyById_WhenExists_ReturnsPolicyDTO() throws Exception {
         when(policyService.getPolicyById(1L)).thenReturn(testPolicyDTO);
 
         mockMvc.perform(get("/api/policies/1"))
@@ -164,23 +128,16 @@ public class PolicyControllerTest {
     }
 
     @Test
-    public void getPolicyById_WhenNotExists_Returns404() throws Exception {
+    void getPolicyById_WhenNotExists_Returns404() throws Exception {
         when(policyService.getPolicyById(99L))
             .thenThrow(new ResourceNotFoundException("Policy", "id", 99L));
 
-        // LEGACY: No @ControllerAdvice wired in standalone MockMvc — exception propagates
-        // Migration: @WebMvcTest auto-wires @ControllerAdvice (GlobalExceptionHandler)
-        // For now we just verify the exception is thrown
         mockMvc.perform(get("/api/policies/99"))
                .andExpect(status().isNotFound());
     }
 
-    // --------------------------------------------------------
-    // POST /api/policies
-    // --------------------------------------------------------
-
     @Test
-    public void createPolicy_WithValidInput_Returns201() throws Exception {
+    void createPolicy_WithValidInput_Returns201() throws Exception {
         PolicyDTO createRequest = new PolicyDTO();
         createRequest.setPolicyHolderId(3L);
         createRequest.setCoverageType(Policy.CoverageType.HOME);
@@ -206,12 +163,8 @@ public class PolicyControllerTest {
         verify(policyService, times(1)).createPolicy(any(PolicyDTO.class));
     }
 
-    // --------------------------------------------------------
-    // PUT /api/policies/{id}
-    // --------------------------------------------------------
-
     @Test
-    public void updatePolicy_WithValidInput_Returns200() throws Exception {
+    void updatePolicy_WithValidInput_Returns200() throws Exception {
         PolicyDTO updateRequest = new PolicyDTO();
         updateRequest.setStatus(Policy.PolicyStatus.ACTIVE);
 
@@ -230,12 +183,8 @@ public class PolicyControllerTest {
                .andExpect(jsonPath("$.data.status", is("ACTIVE")));
     }
 
-    // --------------------------------------------------------
-    // DELETE /api/policies/{id}
-    // --------------------------------------------------------
-
     @Test
-    public void deletePolicy_WhenExists_Returns200() throws Exception {
+    void deletePolicy_WhenExists_Returns200() throws Exception {
         doNothing().when(policyService).deletePolicy(1L);
 
         mockMvc.perform(delete("/api/policies/1"))
