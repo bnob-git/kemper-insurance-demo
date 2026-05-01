@@ -1,7 +1,8 @@
 package com.kemper.insurance.exception;
 
 import com.kemper.insurance.model.dto.ApiResponseDTO;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -36,7 +37,7 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
     // LEGACY: Log4j 1.x — Migration: SLF4J
-    private static final Logger logger = Logger.getLogger(GlobalExceptionHandler.class);
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
      * Handle 404 - Resource Not Found.

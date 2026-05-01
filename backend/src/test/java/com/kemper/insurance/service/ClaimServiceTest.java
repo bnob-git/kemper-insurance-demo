@@ -9,12 +9,14 @@ import com.kemper.insurance.model.entity.User;
 import com.kemper.insurance.repository.AuditLogRepository;
 import com.kemper.insurance.repository.ClaimRepository;
 import com.kemper.insurance.repository.PolicyRepository;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,22 +29,19 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Unit tests for ClaimService.
- *
- * LEGACY: JUnit 4 patterns — see PolicyServiceTest for full migration notes.
- */
-@RunWith(MockitoJUnitRunner.class)
-public class ClaimServiceTest {
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class ClaimServiceTest {
 
     @Mock
     private ClaimRepository claimRepository;
@@ -60,9 +59,8 @@ public class ClaimServiceTest {
     private Policy testPolicy;
     private Claim testClaim;
 
-    // LEGACY: @Before
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         Authentication auth = mock(Authentication.class);
         when(auth.isAuthenticated()).thenReturn(true);
         when(auth.getName()).thenReturn("j.martinez@kemper.com");
@@ -109,12 +107,8 @@ public class ClaimServiceTest {
         testClaim.setUpdatedAt(LocalDateTime.now());
     }
 
-    // --------------------------------------------------------
-    // getAllClaims
-    // --------------------------------------------------------
-
     @Test
-    public void getAllClaims_ReturnsMappedDTOList() {
+    void getAllClaims_ReturnsMappedDTOList() {
         when(claimRepository.findAll()).thenReturn(Arrays.asList(testClaim));
 
         List<ClaimDTO> result = claimService.getAllClaims();
@@ -126,7 +120,7 @@ public class ClaimServiceTest {
     }
 
     @Test
-    public void getAllClaims_WhenEmpty_ReturnsEmptyList() {
+    void getAllClaims_WhenEmpty_ReturnsEmptyList() {
         when(claimRepository.findAll()).thenReturn(Collections.emptyList());
 
         List<ClaimDTO> result = claimService.getAllClaims();
@@ -134,12 +128,8 @@ public class ClaimServiceTest {
         assertTrue(result.isEmpty());
     }
 
-    // --------------------------------------------------------
-    // getClaimById
-    // --------------------------------------------------------
-
     @Test
-    public void getClaimById_WhenExists_ReturnsClaimDTO() {
+    void getClaimById_WhenExists_ReturnsClaimDTO() {
         when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
 
         ClaimDTO result = claimService.getClaimById(1L);
@@ -150,22 +140,18 @@ public class ClaimServiceTest {
         assertEquals("Sarah Johnson", result.getClaimantName());
     }
 
-    @Test(expected = ResourceNotFoundException.class)
-    public void getClaimById_WhenNotExists_ThrowsException() {
+    @Test
+    void getClaimById_WhenNotExists_ThrowsException() {
         when(claimRepository.findById(99L)).thenReturn(Optional.empty());
-        claimService.getClaimById(99L);
+        assertThrows(ResourceNotFoundException.class, () -> claimService.getClaimById(99L));
     }
 
-    // --------------------------------------------------------
-    // createClaim
-    // --------------------------------------------------------
-
     @Test
-    public void createClaim_AgainstActivePolicy_SavesAndReturnsClaim() {
+    void createClaim_AgainstActivePolicy_SavesAndReturnsClaim() {
         ClaimDTO request = new ClaimDTO();
         request.setPolicyId(1L);
         request.setClaimantName("Sarah Johnson");
-        request.setDateOfLoss(LocalDate.of(2024, 1, 10));  // Within policy coverage
+        request.setDateOfLoss(LocalDate.of(2024, 1, 10));
         request.setDescription("Hail damage to vehicle.");
         request.setIncidentType("Weather - Hail");
         request.setEstimatedAmount(new BigDecimal("3200.00"));
@@ -195,8 +181,8 @@ public class ClaimServiceTest {
         verify(claimRepository, times(1)).save(any(Claim.class));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void createClaim_AgainstCancelledPolicy_ThrowsException() {
+    @Test
+    void createClaim_AgainstCancelledPolicy_ThrowsException() {
         testPolicy.setStatus(Policy.PolicyStatus.CANCELLED);
         when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
 
@@ -206,28 +192,24 @@ public class ClaimServiceTest {
         request.setDateOfLoss(LocalDate.of(2023, 9, 14));
         request.setDescription("Test claim");
 
-        claimService.createClaim(request); // Should throw
+        assertThrows(IllegalArgumentException.class, () -> claimService.createClaim(request));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void createClaim_DateOfLossBeforeEffectiveDate_ThrowsException() {
+    @Test
+    void createClaim_DateOfLossBeforeEffectiveDate_ThrowsException() {
         when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
 
         ClaimDTO request = new ClaimDTO();
         request.setPolicyId(1L);
         request.setClaimantName("Sarah Johnson");
-        request.setDateOfLoss(LocalDate.of(2022, 1, 1));  // Before policy started 2023-07-01
+        request.setDateOfLoss(LocalDate.of(2022, 1, 1));
         request.setDescription("Test claim outside coverage period");
 
-        claimService.createClaim(request); // Should throw
+        assertThrows(IllegalArgumentException.class, () -> claimService.createClaim(request));
     }
 
-    // --------------------------------------------------------
-    // updateClaim - status transitions
-    // --------------------------------------------------------
-
     @Test
-    public void updateClaim_ValidTransition_OpenToInReview_Succeeds() {
+    void updateClaim_ValidTransition_OpenToInReview_Succeeds() {
         testClaim.setStatus(Claim.ClaimStatus.OPEN);
         when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
         when(claimRepository.save(any(Claim.class))).thenReturn(testClaim);
@@ -243,25 +225,25 @@ public class ClaimServiceTest {
         verify(claimRepository, times(1)).save(any(Claim.class));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void updateClaim_InvalidTransition_OpenToSettled_ThrowsException() {
+    @Test
+    void updateClaim_InvalidTransition_OpenToSettled_ThrowsException() {
         testClaim.setStatus(Claim.ClaimStatus.OPEN);
         when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
 
         ClaimDTO updateRequest = new ClaimDTO();
-        updateRequest.setStatus(Claim.ClaimStatus.SETTLED); // Invalid: can't jump OPEN -> SETTLED
+        updateRequest.setStatus(Claim.ClaimStatus.SETTLED);
 
-        claimService.updateClaim(1L, updateRequest); // Should throw
+        assertThrows(IllegalArgumentException.class, () -> claimService.updateClaim(1L, updateRequest));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void updateClaim_InvalidTransition_DeniedToApproved_ThrowsException() {
+    @Test
+    void updateClaim_InvalidTransition_DeniedToApproved_ThrowsException() {
         testClaim.setStatus(Claim.ClaimStatus.DENIED);
         when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
 
         ClaimDTO updateRequest = new ClaimDTO();
-        updateRequest.setStatus(Claim.ClaimStatus.APPROVED); // Can't reverse DENIED -> APPROVED
+        updateRequest.setStatus(Claim.ClaimStatus.APPROVED);
 
-        claimService.updateClaim(1L, updateRequest); // Should throw
+        assertThrows(IllegalArgumentException.class, () -> claimService.updateClaim(1L, updateRequest));
     }
 }

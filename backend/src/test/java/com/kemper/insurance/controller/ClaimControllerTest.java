@@ -6,12 +6,12 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.kemper.insurance.model.dto.ClaimDTO;
 import com.kemper.insurance.model.entity.Claim;
 import com.kemper.insurance.service.ClaimService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -36,14 +36,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Unit tests for ClaimController.
- *
- * LEGACY: JUnit 4 patterns.
- * Migration: JUnit 5 — see PolicyControllerTest for full migration notes.
- */
-@RunWith(MockitoJUnitRunner.class)
-public class ClaimControllerTest {
+@ExtendWith(MockitoExtension.class)
+class ClaimControllerTest {
 
     @Mock
     private ClaimService claimService;
@@ -55,11 +49,8 @@ public class ClaimControllerTest {
     private ObjectMapper objectMapper;
     private ClaimDTO testClaimDTO;
 
-    // LEGACY: @Before → @BeforeEach (JUnit 5)
-    @Before
-    public void setUp() {
-        // Register bean validator so @Valid on @RequestBody triggers validation in standalone MockMvc.
-        // LEGACY: In a full @SpringBootTest or @WebMvcTest this is automatic.
+    @BeforeEach
+    void setUp() {
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
         mockMvc = MockMvcBuilders.standaloneSetup(claimController)
@@ -86,12 +77,8 @@ public class ClaimControllerTest {
         testClaimDTO.setAssignedAdjuster("Mike Chen");
     }
 
-    // --------------------------------------------------------
-    // GET /api/claims
-    // --------------------------------------------------------
-
     @Test
-    public void getAllClaims_ReturnsList() throws Exception {
+    void getAllClaims_ReturnsList() throws Exception {
         List<ClaimDTO> claims = Arrays.asList(testClaimDTO);
         when(claimService.getAllClaims()).thenReturn(claims);
 
@@ -106,7 +93,7 @@ public class ClaimControllerTest {
     }
 
     @Test
-    public void getAllClaims_WithAdjusterParam_DelegatesToAdjusterQuery() throws Exception {
+    void getAllClaims_WithAdjusterParam_DelegatesToAdjusterQuery() throws Exception {
         when(claimService.getOpenClaimsForAdjuster("Mike Chen"))
             .thenReturn(Arrays.asList(testClaimDTO));
 
@@ -119,7 +106,7 @@ public class ClaimControllerTest {
     }
 
     @Test
-    public void getAllClaims_WhenEmpty_ReturnsEmptyList() throws Exception {
+    void getAllClaims_WhenEmpty_ReturnsEmptyList() throws Exception {
         when(claimService.getAllClaims()).thenReturn(Collections.emptyList());
 
         mockMvc.perform(get("/api/claims"))
@@ -127,12 +114,8 @@ public class ClaimControllerTest {
                .andExpect(jsonPath("$.data", hasSize(0)));
     }
 
-    // --------------------------------------------------------
-    // GET /api/claims/{id}
-    // --------------------------------------------------------
-
     @Test
-    public void getClaimById_WhenExists_ReturnsClaim() throws Exception {
+    void getClaimById_WhenExists_ReturnsClaim() throws Exception {
         when(claimService.getClaimById(1L)).thenReturn(testClaimDTO);
 
         mockMvc.perform(get("/api/claims/1"))
@@ -143,12 +126,8 @@ public class ClaimControllerTest {
                .andExpect(jsonPath("$.data.assignedAdjuster", is("Mike Chen")));
     }
 
-    // --------------------------------------------------------
-    // POST /api/claims
-    // --------------------------------------------------------
-
     @Test
-    public void createClaim_WithValidInput_Returns201() throws Exception {
+    void createClaim_WithValidInput_Returns201() throws Exception {
         ClaimDTO createRequest = new ClaimDTO();
         createRequest.setPolicyId(1L);
         createRequest.setClaimantName("Sarah Johnson");
@@ -176,12 +155,10 @@ public class ClaimControllerTest {
     }
 
     @Test
-    public void createClaim_WithMissingRequiredField_Returns400() throws Exception {
-        // Missing claimantName and description — required fields
+    void createClaim_WithMissingRequiredField_Returns400() throws Exception {
         ClaimDTO incompleteRequest = new ClaimDTO();
         incompleteRequest.setPolicyId(1L);
         incompleteRequest.setDateOfLoss(LocalDate.of(2024, 1, 20));
-        // claimantName and description intentionally omitted
 
         mockMvc.perform(post("/api/claims")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -189,12 +166,8 @@ public class ClaimControllerTest {
                .andExpect(status().isBadRequest());
     }
 
-    // --------------------------------------------------------
-    // PUT /api/claims/{id}
-    // --------------------------------------------------------
-
     @Test
-    public void updateClaim_StatusTransitionToInReview_Returns200() throws Exception {
+    void updateClaim_StatusTransitionToInReview_Returns200() throws Exception {
         ClaimDTO updateRequest = new ClaimDTO();
         updateRequest.setStatus(Claim.ClaimStatus.IN_REVIEW);
         updateRequest.setAssignedAdjuster("Patricia Williams");
