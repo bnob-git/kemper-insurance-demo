@@ -1,0 +1,840 @@
+/**
+ * Kemper Insurance Portal - Main Stylesheet
+ *
+ * A mix of organized and not-so-organized styles.
+ * Some use CSS variables, others have hardcoded values (inconsistency by design).
+ * Written by multiple developers over time.
+ *
+ * TODO: Should really adopt a CSS methodology like BEM
+ * TODO: Some styles override Bootstrap in hacky ways
+ */
+
+/* ========================================
+   BASE / GLOBAL STYLES
+   ======================================== */
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f6fa;
+    color: #2d3436;
+    padding-top: 70px; /* account for fixed navbar */
+    font-size: 14px;
+}
+
+/* ng-cloak to prevent FOUC */
+[ng\:cloak], [ng-cloak], [data-ng-cloak], [x-ng-cloak], .ng-cloak, .x-ng-cloak {
+    display: none !important;
+}
+
+.main-content-wrapper {
+    min-height: calc(100vh - 220px);
+    padding-bottom: 30px;
+}
+
+.main-content {
+    padding-top: 20px;
+}
+
+a {
+    color: var(--kemper-primary-light, #2980b9);
+    cursor: pointer;
+}
+
+a:hover {
+    color: var(--kemper-primary-dark, #0e3450);
+    text-decoration: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--kemper-primary, #1a5276);
+}
+
+/* ========================================
+   NAVBAR STYLES
+   ======================================== */
+
+.kemper-navbar {
+    background-color: #1a5276;
+    border: none;
+    border-bottom: 3px solid #e67e22;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    min-height: 60px;
+}
+
+.kemper-navbar .navbar-brand {
+    color: #ffffff !important;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 15px;
+    letter-spacing: 0.5px;
+}
+
+.kemper-navbar .navbar-brand:hover {
+    color: #e67e22 !important;
+}
+
+.kemper-navbar .navbar-brand .fa-shield {
+    margin-right: 8px;
+    color: #e67e22;
+}
+
+.kemper-navbar .nav > li > a {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-weight: 500;
+    padding: 20px 15px;
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.kemper-navbar .nav > li > a:hover,
+.kemper-navbar .nav > li > a:focus {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.kemper-navbar .nav > li.active > a {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    border-bottom: 3px solid #e67e22;
+}
+
+.kemper-navbar .nav > li > a .fa {
+    margin-right: 5px;
+}
+
+.kemper-navbar .navbar-toggle {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.kemper-navbar .navbar-toggle .icon-bar {
+    background-color: #ffffff;
+}
+
+.kemper-navbar .dropdown-menu {
+    border-top: 3px solid #e67e22;
+}
+
+.kemper-navbar .dropdown-menu > li > a {
+    color: #333 !important;
+    padding: 10px 20px;
+}
+
+.kemper-navbar .dropdown-menu > li > a:hover {
+    background-color: #f5f6fa !important;
+    color: #1a5276 !important;
+}
+
+/* ========================================
+   FOOTER STYLES
+   ======================================== */
+
+.kemper-footer {
+    background-color: #2d3436;
+    color: #b2bec3;
+    padding: 40px 0 20px;
+    margin-top: 40px;
+}
+
+.kemper-footer h4 {
+    color: #ffffff;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.kemper-footer .footer-links li {
+    margin-bottom: 8px;
+}
+
+.kemper-footer .footer-links a,
+.kemper-footer .footer-contact a {
+    color: #b2bec3;
+    transition: color 0.2s;
+}
+
+.kemper-footer .footer-links a:hover,
+.kemper-footer .footer-contact a:hover {
+    color: #e67e22;
+}
+
+.kemper-footer .footer-links .fa,
+.kemper-footer .footer-contact .fa {
+    margin-right: 8px;
+    width: 16px;
+    color: #e67e22;
+}
+
+.kemper-footer .footer-contact li {
+    margin-bottom: 10px;
+}
+
+.kemper-footer hr {
+    border-color: #636e72;
+}
+
+/* ========================================
+   LOGIN PAGE
+   ======================================== */
+
+.login-page {
+    padding-top: 60px;
+}
+
+.login-card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+}
+
+.login-card .panel-body {
+    padding: 40px 30px;
+}
+
+.login-header {
+    margin-bottom: 30px;
+}
+
+.login-header h2 {
+    margin-top: 15px;
+    font-weight: 600;
+    color: #1a5276;
+}
+
+.login-header .fa-shield {
+    color: #1a5276;
+}
+
+/* Password strength indicator */
+.password-strength {
+    margin-top: 8px;
+}
+
+.strength-bar {
+    height: 4px;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    margin-bottom: 4px;
+}
+
+.strength-bar.weak {
+    width: 33%;
+    background-color: #e74c3c;
+}
+
+.strength-bar.medium {
+    width: 66%;
+    background-color: #f39c12;
+}
+
+.strength-bar.strong {
+    width: 100%;
+    background-color: #27ae60;
+}
+
+/* Demo login buttons */
+.demo-logins {
+    margin-top: 10px;
+}
+
+.demo-logins .btn-group-justified {
+    margin-top: 8px;
+}
+
+/* Shake animation for login errors */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.shake-animation {
+    animation: shake 0.5s ease-in-out;
+}
+
+/* ========================================
+   DASHBOARD
+   ======================================== */
+
+.dashboard-page .page-header {
+    border-bottom: 2px solid #dfe6e9;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+}
+
+.stats-card {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-bottom: 20px;
+}
+
+.stats-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+.stats-card .panel-body {
+    padding: 20px 10px;
+}
+
+.stats-icon {
+    margin-bottom: 10px;
+}
+
+.stats-number {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 5px 0;
+    color: #2d3436;
+}
+
+.stats-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+}
+
+/* Activity Feed */
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    padding: 12px 15px !important;
+}
+
+.activity-icon {
+    margin-right: 12px;
+    font-size: 18px;
+    min-width: 24px;
+    text-align: center;
+    padding-top: 2px;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-message {
+    margin: 0 0 4px 0;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* Clickable table rows */
+.clickable-row {
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.clickable-row:hover {
+    background-color: #eaf2f8 !important;
+}
+
+/* ========================================
+   POLICY LIST
+   ======================================== */
+
+.policy-list-page .page-header {
+    border-bottom: 2px solid #dfe6e9;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+}
+
+.filters-panel {
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+.filters-panel .panel-body {
+    padding: 15px 20px;
+}
+
+.results-count {
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.policy-table th {
+    background-color: #f8f9fa;
+    color: #1a5276;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 2px solid #dfe6e9 !important;
+}
+
+.sortable-header {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s;
+}
+
+.sortable-header:hover {
+    background-color: #eaf2f8 !important;
+}
+
+.sortable-header .fa {
+    margin-left: 5px;
+    color: #b2bec3;
+}
+
+/* ========================================
+   POLICY DETAIL
+   ======================================== */
+
+.policy-detail-header {
+    border-bottom: 2px solid #dfe6e9;
+}
+
+.policy-detail-page .nav-tabs > li.active > a {
+    color: #1a5276;
+    font-weight: 600;
+    border-bottom-color: #e67e22;
+}
+
+.policy-detail-page .nav-tabs > li > a {
+    color: #636e72;
+    transition: color 0.2s;
+}
+
+.policy-detail-page .nav-tabs > li > a:hover {
+    color: #1a5276;
+    border-bottom-color: #e67e22;
+}
+
+.policy-detail-page .tab-content {
+    min-height: 300px;
+}
+
+.policy-detail-page dt {
+    text-align: left;
+    width: auto;
+    margin-right: 10px;
+    color: #636e72;
+    font-weight: 600;
+}
+
+.policy-detail-page dd {
+    margin-left: 0;
+    margin-bottom: 10px;
+}
+
+/* ========================================
+   CLAIMS LIST
+   ======================================== */
+
+.claim-list-page .page-header {
+    border-bottom: 2px solid #dfe6e9;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+}
+
+.status-summary {
+    margin-bottom: 10px;
+}
+
+.status-badge {
+    display: inline-block;
+    margin-right: 15px;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 20px;
+    transition: background-color 0.2s;
+    font-size: 13px;
+}
+
+.status-badge:hover {
+    background-color: #eaf2f8;
+}
+
+.status-badge .badge {
+    margin-right: 5px;
+}
+
+/* Different badge colors - these should use the variables but... */
+.badge-info { background-color: #3498db; }
+.badge-warning { background-color: #f39c12; }
+.badge-success { background-color: #27ae60; }
+.badge-danger { background-color: #e74c3c; }
+
+.claims-table .description-cell {
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Claim Cards */
+.claim-card {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-bottom: 20px;
+}
+
+.claim-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+.claim-card .panel-heading {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #eee;
+    border-radius: 8px 8px 0 0;
+}
+
+.claim-card .claim-description {
+    font-size: 13px;
+    color: #636e72;
+    line-height: 1.5;
+    margin-bottom: 5px;
+    min-height: 40px;
+}
+
+.claim-card .panel-footer {
+    background-color: #f8f9fa;
+    border-radius: 0 0 8px 8px;
+}
+
+/* ========================================
+   CLAIM SUBMIT FORM
+   ======================================== */
+
+.claim-submit-page .page-header {
+    border-bottom: 2px solid #dfe6e9;
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+}
+
+.claim-progress {
+    height: 30px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    background-color: #dfe6e9;
+}
+
+.claim-progress .progress-bar {
+    line-height: 30px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 15px;
+    transition: width 0.5s ease;
+    background-color: #1a5276;
+}
+
+/* Step indicators */
+.step-indicators {
+    margin-bottom: 30px;
+}
+
+.step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #dfe6e9;
+    color: #636e72;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.step-circle.active {
+    background-color: #1a5276;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(26, 82, 118, 0.3);
+}
+
+.step-circle.completed {
+    background-color: #27ae60;
+    color: #ffffff;
+}
+
+.form-step {
+    margin-bottom: 20px;
+}
+
+.form-navigation {
+    margin-top: 20px;
+    margin-bottom: 30px;
+    overflow: hidden; /* clearfix for floats */
+}
+
+/* Field highlight animation for auto-fill */
+.field-highlight {
+    background-color: #fff9e6 !important;
+    transition: background-color 1.5s ease;
+}
+
+/* Form field valid animation */
+.field-valid-animation {
+    border-color: #27ae60 !important;
+    box-shadow: 0 0 5px rgba(39, 174, 96, 0.3) !important;
+}
+
+/* Success panel */
+.claim-success-panel .fa-check-circle {
+    margin-bottom: 20px;
+}
+
+/* ========================================
+   LOADING SPINNER
+   ======================================== */
+
+.loading-spinner-overlay {
+    text-align: center;
+    padding: 60px 0;
+}
+
+.loading-spinner-container {
+    display: inline-block;
+}
+
+.loading-spinner .fa {
+    color: #1a5276;
+}
+
+.loading-text {
+    margin-top: 15px;
+    color: #636e72;
+    font-size: 14px;
+}
+
+/* ========================================
+   NOTIFICATIONS
+   ======================================== */
+
+#notification-area {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    width: 500px;
+    max-width: 90%;
+}
+
+#notification-alert {
+    border-radius: 6px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    margin-bottom: 0;
+}
+
+/* ========================================
+   LABELS & BADGES
+   ======================================== */
+
+.label {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 12px;
+}
+
+/* ========================================
+   PANELS (override Bootstrap defaults)
+   ======================================== */
+
+.panel {
+    border-radius: 6px;
+    border: 1px solid #e8e8e8;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.panel-heading {
+    border-radius: 6px 6px 0 0;
+}
+
+.panel-title {
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.panel-primary > .panel-heading {
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+
+/* ========================================
+   BREADCRUMBS
+   ======================================== */
+
+.breadcrumb {
+    background-color: transparent;
+    padding: 8px 0;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.breadcrumb > li + li:before {
+    content: "\f105";
+    font-family: FontAwesome;
+    padding: 0 8px;
+    color: #b2bec3;
+}
+
+/* ========================================
+   PAGINATION
+   ======================================== */
+
+.pagination > li > a {
+    color: #1a5276;
+    border-color: #dfe6e9;
+}
+
+.pagination > .active > a,
+.pagination > .active > a:hover {
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+
+.required-field::after {
+    content: ' *';
+    color: #e74c3c;
+}
+
+.text-primary {
+    color: #1a5276 !important;
+}
+
+.text-success {
+    color: #27ae60 !important;
+}
+
+.text-warning {
+    color: #f39c12 !important;
+}
+
+.text-danger {
+    color: #e74c3c !important;
+}
+
+.text-info {
+    color: #3498db !important;
+}
+
+/* ========================================
+   RESPONSIVE OVERRIDES
+   ======================================== */
+
+@media (max-width: 768px) {
+    body {
+        padding-top: 60px;
+    }
+
+    .login-page {
+        padding-top: 20px;
+    }
+
+    .login-card .panel-body {
+        padding: 25px 20px;
+    }
+
+    .stats-card .panel-body {
+        padding: 15px 8px;
+    }
+
+    .stats-number {
+        font-size: 18px;
+    }
+
+    .stats-label {
+        font-size: 10px;
+    }
+
+    .claim-submit-page .step-indicators p {
+        font-size: 10px;
+    }
+
+    .step-circle {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+    }
+
+    #notification-area {
+        width: 95%;
+    }
+
+    .kemper-footer {
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 22px;
+    }
+
+    .page-header {
+        margin-top: 0;
+    }
+
+    .btn-lg {
+        font-size: 14px;
+        padding: 10px 20px;
+    }
+}
+
+/* ========================================
+   PRINT STYLES
+   ======================================== */
+
+@media print {
+    .kemper-navbar,
+    .kemper-footer,
+    #notification-area,
+    .btn,
+    .breadcrumb {
+        display: none !important;
+    }
+
+    body {
+        padding-top: 0;
+        background-color: white;
+    }
+
+    .main-content-wrapper {
+        min-height: auto;
+    }
+
+    .panel {
+        box-shadow: none;
+        border: 1px solid #ccc;
+    }
+}
+
+/* ========================================
+   MISC / HACKS
+   These accumulated over time and nobody wants to clean them up
+   ======================================== */
+
+/* Fix for Bootstrap tooltip z-index issue in modals (JIRA-2345) */
+.tooltip {
+    z-index: 10000;
+}
+
+/* Override for weird Safari rendering of selects */
+select.form-control {
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23333' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+}
+
+/* Somebody added this to fix IE11 flexbox issues */
+.list-group-item {
+    display: block;
+}
+
+/* Quick fix from Mike - TODO: do this properly */
+.table > thead > tr > th {
+    vertical-align: middle;
+}

@@ -1,0 +1,117 @@
+<!-- Login Page Template -->
+<div class="login-page">
+    <div class="row">
+        <div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3">
+            <div class="login-card panel panel-default">
+                <div class="panel-body">
+                    <!-- Logo / Header -->
+                    <div class="text-center login-header">
+                        <i class="fa fa-shield fa-3x text-primary"></i>
+                        <h2>Kemper Insurance</h2>
+                        <p class="text-muted">Agent &amp; Customer Portal</p>
+                    </div>
+
+                    <!-- Error Alert -->
+                    <div class="alert alert-danger" ng-if="errorMessage" role="alert">
+                        <i class="fa fa-exclamation-circle"></i>
+                        {{ errorMessage }}
+                    </div>
+
+                    <!-- Login Form -->
+                    <form name="loginForm" ng-submit="doLogin()" novalidate>
+                        <div class="form-group" ng-class="{'has-error': loginForm.email.$invalid && loginForm.email.$touched}">
+                            <label for="email">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-addon"><i class="fa fa-envelope"></i></span>
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    class="form-control"
+                                    placeholder="you@example.com"
+                                    ng-model="credentials.email"
+                                    required
+                                    autofocus>
+                            </div>
+                            <p class="help-block" ng-show="loginForm.email.$error.email && loginForm.email.$touched">
+                                Please enter a valid email address.
+                            </p>
+                        </div>
+
+                        <div class="form-group" ng-class="{'has-error': loginForm.password.$invalid && loginForm.password.$touched}">
+                            <label for="password">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-addon"><i class="fa fa-lock"></i></span>
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    class="form-control"
+                                    placeholder="Enter your password"
+                                    ng-model="credentials.password"
+                                    ng-minlength="6"
+                                    required>
+                            </div>
+                            <!-- Password strength indicator (driven by $watch in controller) -->
+                            <div ng-if="credentials.password" class="password-strength">
+                                <div class="strength-bar" ng-class="passwordStrength"></div>
+                                <small class="text-muted">
+                                    Password strength:
+                                    <span ng-class="{
+                                        'text-danger': passwordStrength === 'weak',
+                                        'text-warning': passwordStrength === 'medium',
+                                        'text-success': passwordStrength === 'strong'
+                                    }">{{ passwordStrength }}</span>
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" ng-model="rememberMe"> Remember my email
+                            </label>
+                        </div>
+
+                        <button
+                            type="submit"
+                            id="login-btn"
+                            class="btn btn-primary btn-lg btn-block"
+                            ng-disabled="loginForm.$invalid || isLoading">
+                            <i class="fa fa-sign-in"></i> Sign In
+                        </button>
+                    </form>
+
+                    <!-- Forgot password link (non-functional) -->
+                    <div class="text-center" style="margin-top: 15px;">
+                        <a href="" class="text-muted">
+                            <small>Forgot your password?</small>
+                        </a>
+                    </div>
+
+                    <!-- Demo Quick Login Buttons -->
+                    <hr>
+                    <div class="demo-logins">
+                        <p class="text-muted text-center"><small><i class="fa fa-info-circle"></i> Demo Quick Login:</small></p>
+                        <div class="btn-group btn-group-justified" role="group">
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-xs btn-default" ng-click="quickLogin('agent')">
+                                    <i class="fa fa-user"></i> Agent
+                                </button>
+                            </div>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-xs btn-default" ng-click="quickLogin('admin')">
+                                    <i class="fa fa-user-secret"></i> Admin
+                                </button>
+                            </div>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-xs btn-default" ng-click="quickLogin('customer')">
+                                    <i class="fa fa-user-o"></i> Customer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

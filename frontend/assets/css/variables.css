@@ -1,0 +1,61 @@
+/**
+ * CSS Variables (Custom Properties)
+ * Kemper Insurance Brand Colors and Tokens
+ *
+ * NOTE: CSS custom properties weren't widely supported when this was first written.
+ *       This file was added in 2018 during a "modernization" effort that was never completed.
+ *       Many styles still use hardcoded values instead of these variables.
+ */
+
+:root {
+    /* Brand Colors */
+    --kemper-primary: #1a5276;
+    --kemper-primary-dark: #0e3450;
+    --kemper-primary-light: #2980b9;
+    --kemper-secondary: #27ae60;
+    --kemper-secondary-dark: #1e8449;
+    --kemper-accent: #e67e22;
+
+    /* Status Colors */
+    --status-active: #27ae60;
+    --status-pending: #f39c12;
+    --status-cancelled: #e74c3c;
+    --status-expired: #95a5a6;
+    --status-open: #3498db;
+    --status-review: #f39c12;
+    --status-settled: #27ae60;
+    --status-denied: #e74c3c;
+
+    /* Neutral Colors */
+    --gray-lightest: #f5f6fa;
+    --gray-light: #dfe6e9;
+    --gray-medium: #b2bec3;
+    --gray-dark: #636e72;
+    --gray-darkest: #2d3436;
+
+    /* Typography */
+    --font-family-base: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --font-size-base: 14px;
+    --font-size-lg: 16px;
+    --font-size-sm: 12px;
+
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+
+    /* Border Radius */
+    --border-radius: 4px;
+    --border-radius-lg: 8px;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+}

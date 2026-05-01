@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.kemper</groupId>
+    <artifactId>kemper-insurance</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <!--
+        LEGACY: Packaged as WAR for deployment to external Tomcat.
+        Migration target: Change to 'jar' with embedded Tomcat via Spring Boot.
+    -->
+    <packaging>war</packaging>
+
+    <name>Kemper Insurance - Legacy Spring MVC Application</name>
+    <description>
+        Legacy Spring MVC 5.x application demonstrating pre-Spring Boot patterns.
+        Migration target: Spring Boot 3.x
+    </description>
+
+    <properties>
+        <!-- LEGACY: Java 11. Migration target: Java 17+ for Spring Boot 3.x -->
+        <java.version>11</java.version>
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- LEGACY: Spring Framework 5.3.x (not Spring Boot) -->
+        <spring.version>5.3.31</spring.version>
+        <spring.security.version>5.8.9</spring.security.version>
+        <spring.data.version>2.7.18</spring.data.version>
+
+        <!-- Persistence -->
+        <hibernate.version>5.6.15.Final</hibernate.version>
+        <h2.version>2.2.224</h2.version>
+
+        <!-- LEGACY: Log4j 1.x - Migration target: Logback/SLF4J (provided by Spring Boot) -->
+        <log4j.version>1.2.17</log4j.version>
+        <slf4j.version>1.7.36</slf4j.version>
+
+        <!-- Web -->
+        <servlet.api.version>4.0.1</servlet.api.version>
+        <jackson.version>2.15.3</jackson.version>
+
+        <!-- JWT -->
+        <jjwt.version>0.9.1</jjwt.version>
+
+        <!-- Testing - LEGACY: JUnit 4. Migration target: JUnit 5 -->
+        <junit.version>4.13.2</junit.version>
+        <mockito.version>4.11.0</mockito.version>
+
+        <!-- Build -->
+        <tomcat.version>9.0.83</tomcat.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- ============================================================ -->
+        <!-- SPRING FRAMEWORK - LEGACY MANUAL WIRING                      -->
+        <!-- Migration: Replace all below with spring-boot-starter-*      -->
+        <!-- ============================================================ -->
+
+        <!-- LEGACY: Individual Spring modules - Spring Boot auto-configs these -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-webmvc</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-orm</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-tx</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-jdbc</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-aop</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-aspects</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <!--
+            LEGACY: spring-context-support provides JavaMailSenderImpl.
+            Migration: spring-boot-starter-mail provides this transitively.
+        -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context-support</artifactId>
+            <version>${spring.version}</version>
+        </dependency>
+        <!-- Java Mail API — required by spring-context-support for email -->
+        <dependency>
+            <groupId>com.sun.mail</groupId>
+            <artifactId>javax.mail</artifactId>
+            <version>1.6.2</version>
+        </dependency>
+
+        <!-- LEGACY: Spring Data JPA 2.x (not 3.x) -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-jpa</artifactId>
+            <version>${spring.data.version}</version>
+        </dependency>
+
+        <!-- ============================================================ -->
+        <!-- SPRING SECURITY 5.x                                          -->
+        <!-- Migration: Spring Security 6.x (bundled with Boot 3.x)       -->
+        <!-- ============================================================ -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-web</artifactId>
+            <version>${spring.security.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-config</artifactId>
+            <version>${spring.security.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-core</artifactId>
+            <version>${spring.security.version}</version>
+        </dependency>
+
+        <!-- ============================================================ -->
+        <!-- SERVLET API - LEGACY: provided by external Tomcat             -->
+        <!-- Migration: Embedded via spring-boot-starter-web              -->
+        <!-- ============================================================ -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>${servlet.api.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- ============================================================ -->
+        <!-- PERSISTENCE                                                   -->
+        <!-- ============================================================ -->
+
+        <!-- LEGACY: Hibernate 5.x. Migration: Hibernate 6.x (Boot 3)    -->
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>6.2.5.Final</version>
+        </dependency>
+
+        <!-- javax.persistence (Jakarta EE 8) - Migration target: jakarta.persistence -->
+        <dependency>
+            <groupId>javax.persistence</groupId>
+            <artifactId>javax.persistence-api</artifactId>
+            <version>2.2</version>
+        </dependency>
+
+        <!--
+            H2 in-memory database for runtime (2.x).
+            NOTE: H2 2.x introduced a syntax change for generated-key retrieval
+            ("select id from final table (insert...)") which is incompatible with
+            Hibernate 5.x. The integration test (PolicyRepositoryTest) therefore
+            uses H2 1.4.200 via a test-scoped override below.
+            Migration: Hibernate 6.x (Spring Boot 3.x) is fully compatible with H2 2.x.
+        -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>${h2.version}</version>
+        </dependency>
+        <!--
+            LEGACY: H2 1.4.200 for repository integration tests.
+            Hibernate 5.x is incompatible with H2 2.x AUTO_INCREMENT key retrieval.
+            This separate test-scoped dependency pins the older version for tests.
+            Migration: Remove this — Hibernate 6 / Spring Boot 3.x works with H2 2.x.
+        -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>1.4.200</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Connection pooling - LEGACY: manual setup. Boot auto-configures HikariCP -->
+        <dependency>
+            <groupId>org.apache.tomcat</groupId>
+            <artifactId>tomcat-jdbc</artifactId>
+            <version>${tomcat.version}</version>
+        </dependency>
+
+        <!-- ============================================================ -->
+        <!-- JACKSON JSON                                                  -->
+        <!-- ============================================================ -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
+        <!-- ============================================================ -->
+        <!-- JWT                                                          -->
+        <!-- LEGACY: jjwt 0.9.x API. Migration: jjwt 0.11+ (Boot 3)     -->
+        <!-- ============================================================ -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <!-- JAXB required for Java 11+ since it was removed from JDK -->
+        <dependency>
+            <groupId>javax.xml.bind</groupId>
+            <artifactId>jaxb-api</artifactId>
+            <version>2.3.1</version>
+        </dependency>
+
+        <!-- ============================================================ -->
+        <!-- LOGGING - LEGACY: Log4j 1.x                                  -->
+        <!-- Migration: Remove log4j entirely; use Logback via Spring Boot -->
+        <!-- NOTE: Log4j 1.x is EOL and has known vulnerabilities.        -->
+        <!-- ============================================================ -->
+        <dependency>
+            <groupId>log4j</groupId>
+            <artifactId>log4j</artifactId>
+            <version>${log4j.version}</version>
+        </dependency>
+        <!-- SLF4J bridge to route Spring's JCL to Log4j 1.x -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-log4j12</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>jcl-over-slf4j</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+
+        <!-- ============================================================ -->
+        <!-- VALIDATION                                                    -->
+        <!-- ============================================================ -->
+        <dependency>
+            <groupId>javax.validation</groupId>
+            <artifactId>validation-api</artifactId>
+            <version>2.0.1.Final</version>
+        </dependency>
+
+        <!-- ============================================================ -->
+        <!-- UTILITIES                                                     -->
+        <!-- ============================================================ -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>3.13.0</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>2.15.0</version>
+        </dependency>
+
+        <!-- ============================================================ -->
+        <!-- TESTING - LEGACY: JUnit 4                                     -->
+        <!-- Migration: JUnit 5 (Jupiter) via spring-boot-starter-test    -->
+        <!-- ============================================================ -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Hamcrest matchers for MockMvc assertions (is(), hasSize(), etc.) -->
+        <dependency>
+            <groupId>org.hamcrest</groupId>
+            <artifactId>hamcrest</artifactId>
+            <version>2.2</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- JSONPath for MockMvc jsonPath() assertions -->
+        <dependency>
+            <groupId>com.jayway.jsonpath</groupId>
+            <artifactId>json-path</artifactId>
+            <version>2.8.0</version>
+            <scope>test</scope>
+        </dependency>
+        <!--
+            Expression Language implementation needed by Hibernate Validator
+            when LocalValidatorFactoryBean is used in standalone MockMvc tests.
+            Migration: Spring Boot auto-includes this via spring-boot-starter-validation.
+        -->
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>jakarta.el</artifactId>
+            <version>3.0.4</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-test</artifactId>
+            <version>${spring.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-inline</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <finalName>kemper-insurance</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+
+            <!--
+                LEGACY: maven-war-plugin for WAR packaging.
+                Migration: Remove this; spring-boot-maven-plugin produces executable JAR.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+                <configuration>
+                    <!-- web.xml is present but WebAppInitializer also exists -->
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <webXml>src/main/webapp/WEB-INF/web.xml</webXml>
+                </configuration>
+            </plugin>
+
+            <!--
+                LEGACY: Tomcat Maven plugin for local dev.
+                Migration: Spring Boot Maven plugin replaces this.
+            -->
+            <plugin>
+                <groupId>org.apache.tomcat.maven</groupId>
+                <artifactId>tomcat7-maven-plugin</artifactId>
+                <version>2.2</version>
+                <configuration>
+                    <port>8080</port>
+                    <path>/kemper</path>
+                    <contextReloadable>true</contextReloadable>
+                </configuration>
+            </plugin>
+
+            <!-- LEGACY: Surefire 2.x for JUnit 4 tests -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>2.22.2</version>
+                <configuration>
+                    <!-- JUnit 4 runner - Migration: Use JUnit 5 platform provider -->
+                    <includes>
+                        <include>**/*Test.java</include>
+                        <include>**/*Tests.java</include>
+                    </includes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

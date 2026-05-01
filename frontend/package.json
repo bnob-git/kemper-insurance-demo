@@ -1,0 +1,22 @@
+{
+  "name": "kemper-insurance-portal",
+  "version": "1.0.0",
+  "description": "Kemper Insurance Agent & Customer Portal - Legacy AngularJS Application",
+  "private": true,
+  "scripts": {
+    "start": "http-server -p 3000 -o -c-1",
+    "serve": "http-server -p 3000 -c-1"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "engines": {
+    "node": ">=10.0.0"
+  },
+  "author": "Kemper Insurance IT Department",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kemper-insurance/agent-portal.git"
+  }
+}

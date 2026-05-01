@@ -1,0 +1,364 @@
+# =============================================================================
+# Kemper Insurance Portal — .gitignore
+# =============================================================================
+
+# =============================================================================
+# JAVA / MAVEN
+# =============================================================================
+
+# Compiled class files
+*.class
+
+# Log files
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Maven build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.properties
+
+# Maven local repository cache (don't commit downloaded dependencies)
+.m2/
+
+# =============================================================================
+# NODE.JS / NPM / FRONTEND BUILD
+# =============================================================================
+
+# Dependencies
+node_modules/
+jspm_packages/
+
+# Build outputs
+dist/
+build/
+.tmp/
+.sass-cache/
+
+# Bower (deprecated but still used in legacy frontend)
+bower_components/
+
+# Grunt
+.grunt/
+
+# NPM debug log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory
+coverage/
+*.lcov
+.nyc_output/
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Optional stylelint cache
+.stylelintcache
+
+# Microbundle cache
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# Optional REPL history
+.node_repl_history
+
+# Yarn Integrity file
+.yarn-integrity
+
+# parcel-bundler cache
+.cache
+.parcel-cache
+
+# Next.js build output
+.next
+
+# Nuxt.js build / generate output
+.nuxt
+
+# =============================================================================
+# PLAYWRIGHT TEST OUTPUT
+# =============================================================================
+
+# Playwright test results and reports
+test-results/
+playwright-report/
+reports/
+allure-results/
+allure-report/
+
+# Playwright browsers (downloaded separately by each dev via npx playwright install)
+/test-automation-playwright/.playwright/
+
+# Screenshots (captured automatically on test failure)
+screenshots/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+
+# Videos (captured automatically on test failure)
+videos/
+*.mp4
+*.webm
+
+# Traces
+traces/
+*.zip
+
+# =============================================================================
+# SELENIUM / TESTNG / CUCUMBER TEST OUTPUT
+# =============================================================================
+
+# TestNG output
+test-output/
+testng-failed.xml
+surefire-reports/
+
+# Cucumber reports
+cucumber-reports/
+cucumber-html-reports/
+
+# ExtentReports
+extent-reports/
+extent-report.html
+ExtentReport.html
+
+# JaCoCo coverage
+jacoco.exec
+jacoco/
+
+# =============================================================================
+# IDE FILES — IntelliJ IDEA
+# =============================================================================
+
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# IntelliJ output (when not using standard Maven/Gradle build dirs)
+out/
+
+# =============================================================================
+# IDE FILES — Visual Studio Code
+# =============================================================================
+
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+
+# VS Code local history
+.history/
+.ionide/
+
+# =============================================================================
+# IDE FILES — Eclipse
+# =============================================================================
+
+.classpath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+# =============================================================================
+# IDE FILES — NetBeans
+# =============================================================================
+
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# =============================================================================
+# OS FILES
+# =============================================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# =============================================================================
+# ENVIRONMENT / SECRETS
+# =============================================================================
+
+# Environment variable files — NEVER commit secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+*.env
+
+# AWS credentials
+.aws/
+
+# Google Cloud credentials
+.gcloud/
+application_default_credentials.json
+
+# Docker secrets
+*.pem
+*.key
+*.p12
+*.pfx
+
+# =============================================================================
+# DOCKER
+# =============================================================================
+
+# Docker build artifacts (but track Dockerfiles)
+.docker/
+
+# =============================================================================
+# LOGS
+# =============================================================================
+
+logs/
+*.log
+*.log.*
+log/
+/log/
+
+# Spring Boot application logs
+spring.log
+application.log
+
+# =============================================================================
+# DATABASE
+# =============================================================================
+
+# H2 database files (dev/test — should not be committed)
+*.mv.db
+*.trace.db
+*.h2.db
+kemperdb.*
+
+# PostgreSQL data directory (if running locally via Docker volume)
+pgdata/
+
+# =============================================================================
+# SONARQUBE / CODE QUALITY
+# =============================================================================
+
+.sonar/
+.scannerwork/
+
+# =============================================================================
+# GRADLE (in case project is ever converted)
+# =============================================================================
+
+.gradle/
+gradle/wrapper/gradle-wrapper.jar
+gradlew
+gradlew.bat
+
+# =============================================================================
+# MISC
+# =============================================================================
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# Patch files
+*.orig
+*.rej
+
+# ctags
+tags
+TAGS
+.tags
+.TAGS
+
+# vim
+.vim/
+
+# JVM crash logs
+hs_err_pid*
+replay_pid*

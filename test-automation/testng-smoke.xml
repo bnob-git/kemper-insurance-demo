@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<suite name="Kemper Insurance - Smoke Test Suite"
+       verbose="1"
+       parallel="methods"
+       thread-count="2">
+
+    <listeners>
+        <listener class-name="com.kemper.insurance.automation.listeners.TestListener"/>
+    </listeners>
+
+    <parameter name="browser" value="chrome"/>
+    <parameter name="env" value="staging"/>
+
+    <test name="Smoke - Login">
+        <groups>
+            <run>
+                <include name="smoke"/>
+                <include name="login"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.kemper.insurance.automation.tests.smoke.LoginSmokeTest">
+                <methods>
+                    <include name="testValidAgentLogin"/>
+                    <include name="testValidCustomerLogin"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <test name="Smoke - Dashboard">
+        <groups>
+            <run>
+                <include name="smoke"/>
+                <include name="dashboard"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.kemper.insurance.automation.tests.smoke.DashboardSmokeTest">
+                <methods>
+                    <include name="testDashboardLoads"/>
+                    <include name="testDashboardPolicySummary"/>
+                    <include name="testQuickLinksNavigation"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+</suite>

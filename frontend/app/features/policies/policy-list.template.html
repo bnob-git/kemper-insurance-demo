@@ -1,0 +1,172 @@
+<!-- Policy List Template -->
+<div class="policy-list-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="row">
+            <div class="col-md-6">
+                <h1>
+                    <i class="fa fa-file-text-o"></i> {{ pageTitle }}
+                </h1>
+                <p class="text-muted">Manage and view all insurance policies.</p>
+            </div>
+            <div class="col-md-6 text-right" style="padding-top: 20px;">
+                <button class="btn btn-default" ng-click="exportToCsv()">
+                    <i class="fa fa-download"></i> Export CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Panel -->
+    <div class="panel panel-default filters-panel">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <span class="input-group-addon"><i class="fa fa-search"></i></span>
+                            <input
+                                type="text"
+                                class="form-control"
+                                placeholder="Search by policy #, name, or description..."
+                                ng-model="filters.searchQuery"
+                                ng-model-options="{ debounce: 300 }">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <select class="form-control" ng-model="filters.coverageType">
+                            <option value="">All Coverage Types</option>
+                            <option value="Auto">Auto</option>
+                            <option value="Home">Home</option>
+                            <option value="Life">Life</option>
+                            <option value="Commercial">Commercial</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <select class="form-control" ng-model="filters.status">
+                            <option value="">All Statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="Expired">Expired</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-default btn-block" ng-click="clearFilters()">
+                        <i class="fa fa-times"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <loading-spinner ng-if="isLoading"></loading-spinner>
+
+    <!-- Results Count -->
+    <div class="row" ng-if="!isLoading">
+        <div class="col-md-12">
+            <p class="text-muted results-count">
+                Showing {{ filteredPolicies.length }} of {{ pagination.totalItems }} policies
+                <span ng-if="filters.searchQuery || filters.coverageType || filters.status">
+                    (filtered)
+                </span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Policy Table -->
+    <div class="table-responsive" ng-if="!isLoading && filteredPolicies.length > 0">
+        <table class="table table-hover table-striped policy-table">
+            <thead>
+                <tr>
+                    <th class="sortable-header" ng-click="sortBy('policyNumber')">
+                        Policy # <i class="fa" ng-class="getSortIcon('policyNumber')"></i>
+                    </th>
+                    <th class="sortable-header" ng-click="sortBy('holderName')">
+                        Policyholder <i class="fa" ng-class="getSortIcon('holderName')"></i>
+                    </th>
+                    <th class="sortable-header" ng-click="sortBy('coverageType')">
+                        Type <i class="fa" ng-class="getSortIcon('coverageType')"></i>
+                    </th>
+                    <th class="sortable-header" ng-click="sortBy('status')">
+                        Status <i class="fa" ng-class="getSortIcon('status')"></i>
+                    </th>
+                    <th class="sortable-header" ng-click="sortBy('premium')">
+                        Premium <i class="fa" ng-class="getSortIcon('premium')"></i>
+                    </th>
+                    <th class="sortable-header" ng-click="sortBy('effectiveDate')">
+                        Effective <i class="fa" ng-class="getSortIcon('effectiveDate')"></i>
+                    </th>
+                    <th class="sortable-header" ng-click="sortBy('expirationDate')">
+                        Expires <i class="fa" ng-class="getSortIcon('expirationDate')"></i>
+                    </th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="policy in filteredPolicies" class="clickable-row" ng-click="viewPolicy(policy.id)">
+                    <td>
+                        <strong class="text-primary">{{ policy.policyNumber }}</strong>
+                    </td>
+                    <td>{{ policy.holderName }}</td>
+                    <td>
+                        <i class="fa" ng-class="getCoverageIcon(policy.coverageType)"></i>
+                        {{ policy.coverageType }}
+                    </td>
+                    <td>
+                        <span class="label" ng-class="getStatusClass(policy.status)">
+                            {{ policy.status }}
+                        </span>
+                    </td>
+                    <td>{{ policy.premium | kemperCurrency }}</td>
+                    <td>{{ policy.effectiveDate | kemperDate }}</td>
+                    <td>{{ policy.expirationDate | kemperDate }}</td>
+                    <td>
+                        <button class="btn btn-xs btn-primary" ng-click="viewPolicy(policy.id); $event.stopPropagation();">
+                            <i class="fa fa-eye"></i> View
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty State -->
+    <div class="panel panel-default" ng-if="!isLoading && filteredPolicies.length === 0">
+        <div class="panel-body text-center" style="padding: 40px;">
+            <i class="fa fa-search fa-3x text-muted"></i>
+            <h3 class="text-muted">No policies found</h3>
+            <p class="text-muted">Try adjusting your search or filter criteria.</p>
+            <button class="btn btn-primary" ng-click="clearFilters()">
+                <i class="fa fa-refresh"></i> Clear Filters
+            </button>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Policy pagination" ng-if="pagination.totalPages > 1">
+        <ul class="pagination pagination-sm pull-right">
+            <li ng-class="{'disabled': pagination.currentPage === 1}">
+                <a href="" ng-click="goToPage(pagination.currentPage - 1)" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            <li ng-repeat="page in getPageNumbers()"
+                ng-class="{'active': page === pagination.currentPage}">
+                <a href="" ng-click="goToPage(page)">{{ page }}</a>
+            </li>
+            <li ng-class="{'disabled': pagination.currentPage === pagination.totalPages}">
+                <a href="" ng-click="goToPage(pagination.currentPage + 1)" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>

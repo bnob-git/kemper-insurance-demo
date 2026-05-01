@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="kemperInsurance">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kemper Insurance - Agent Portal</title>
+
+    <!-- jQuery - loaded before Angular (legacy pattern) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+
+    <!-- Bootstrap 3.x CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap-theme.min.css">
+
+    <!-- Bootstrap 3.x JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
+    <!-- Font Awesome 4.x (period-appropriate) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <!-- AngularJS 1.8.x -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular-animate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular-sanitize.min.js"></script>
+
+    <!-- Angular UI-Router -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-router/1.0.30/angular-ui-router.min.js"></script>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="assets/css/variables.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+
+    <!-- App Module & Config -->
+    <script src="app/app.module.js"></script>
+    <script src="app/app.constants.js"></script>
+    <script src="app/app.config.js"></script>
+
+    <!-- Shared Services -->
+    <script src="app/shared/services/storage.service.js"></script>
+    <script src="app/shared/services/notification.service.js"></script>
+    <script src="app/shared/services/http-interceptor.service.js"></script>
+
+    <!-- Shared Filters -->
+    <script src="app/shared/filters/currency.filter.js"></script>
+    <script src="app/shared/filters/date-format.filter.js"></script>
+
+    <!-- Shared Directives -->
+    <script src="app/shared/directives/loading-spinner.directive.js"></script>
+    <script src="app/shared/directives/form-field.directive.js"></script>
+
+    <!-- Components -->
+    <script src="app/components/navbar/navbar.component.js"></script>
+    <script src="app/components/footer/footer.component.js"></script>
+
+    <!-- Feature: Auth -->
+    <script src="app/features/auth/auth.service.js"></script>
+    <script src="app/features/auth/login.controller.js"></script>
+
+    <!-- Feature: Dashboard -->
+    <script src="app/features/dashboard/dashboard.controller.js"></script>
+
+    <!-- Feature: Policies -->
+    <script src="app/features/policies/policy.service.js"></script>
+    <script src="app/features/policies/policy-list.controller.js"></script>
+    <script src="app/features/policies/policy-detail.controller.js"></script>
+
+    <!-- Feature: Claims -->
+    <script src="app/features/claims/claim.service.js"></script>
+    <script src="app/features/claims/claim-list.controller.js"></script>
+    <script src="app/features/claims/claim-submit.controller.js"></script>
+</head>
+<body>
+
+    <!-- Navbar Component -->
+    <kemper-navbar></kemper-navbar>
+
+    <!-- Notification area - uses jQuery for show/hide (anti-pattern) -->
+    <div id="notification-area" class="container" style="display:none;">
+        <div id="notification-alert" class="alert" role="alert">
+            <button type="button" class="close" onclick="$('#notification-area').fadeOut();">&times;</button>
+            <span id="notification-message"></span>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content-wrapper">
+        <div ui-view class="container main-content" ng-cloak></div>
+    </div>
+
+    <!-- Footer Component -->
+    <kemper-footer></kemper-footer>
+
+</body>
+</html>

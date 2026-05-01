@@ -1,0 +1,214 @@
+<!-- Claim List Template -->
+<div class="claim-list-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="row">
+            <div class="col-md-6">
+                <h1>
+                    <i class="fa fa-folder-open-o"></i> {{ pageTitle }}
+                </h1>
+                <p class="text-muted">Track and manage your insurance claims.</p>
+            </div>
+            <div class="col-md-6 text-right" style="padding-top: 20px;">
+                <div class="btn-group" role="group" style="margin-right: 10px;">
+                    <button class="btn btn-default" ng-class="{'active': viewMode === 'table'}" ng-click="setViewMode('table')">
+                        <i class="fa fa-th-list"></i>
+                    </button>
+                    <button class="btn btn-default" ng-class="{'active': viewMode === 'cards'}" ng-click="setViewMode('cards')">
+                        <i class="fa fa-th-large"></i>
+                    </button>
+                </div>
+                <button class="btn btn-primary" ng-click="submitNewClaim()">
+                    <i class="fa fa-plus"></i> File New Claim
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Summary Badges -->
+    <div class="row status-summary" ng-if="!isLoading">
+        <div class="col-md-12">
+            <span class="status-badge" ng-click="filters.status = ''">
+                <span class="badge">{{ claims.length }}</span> All
+            </span>
+            <span class="status-badge" ng-click="filters.status = 'Open'">
+                <span class="badge badge-info">{{ getStatusCount('Open') }}</span> Open
+            </span>
+            <span class="status-badge" ng-click="filters.status = 'InReview'">
+                <span class="badge badge-warning">{{ getStatusCount('InReview') }}</span> In Review
+            </span>
+            <span class="status-badge" ng-click="filters.status = 'Settled'">
+                <span class="badge badge-success">{{ getStatusCount('Settled') }}</span> Settled
+            </span>
+            <span class="status-badge" ng-click="filters.status = 'Denied'">
+                <span class="badge badge-danger">{{ getStatusCount('Denied') }}</span> Denied
+            </span>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="panel panel-default filters-panel" style="margin-top: 15px;">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-addon"><i class="fa fa-search"></i></span>
+                        <input
+                            type="text"
+                            class="form-control"
+                            placeholder="Search claims by number, description, policy..."
+                            ng-model="filters.searchQuery"
+                            ng-model-options="{ debounce: 300 }">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-control" ng-model="filters.status">
+                        <option value="">All Statuses</option>
+                        <option value="Open">Open</option>
+                        <option value="InReview">In Review</option>
+                        <option value="Settled">Settled</option>
+                        <option value="Denied">Denied</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-control" ng-model="filters.sortBy">
+                        <option value="dateReported">Date Reported</option>
+                        <option value="claimNumber">Claim Number</option>
+                        <option value="amount">Amount</option>
+                        <option value="status">Status</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-default btn-block" ng-click="clearFilters()">
+                        <i class="fa fa-times"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <loading-spinner ng-if="isLoading"></loading-spinner>
+
+    <!-- Results count -->
+    <p class="text-muted results-count" ng-if="!isLoading">
+        Showing {{ filteredClaims.length }} of {{ claims.length }} claims
+    </p>
+
+    <!-- Table View -->
+    <div class="table-responsive" ng-if="!isLoading && viewMode === 'table' && filteredClaims.length > 0">
+        <table class="table table-hover table-striped claims-table">
+            <thead>
+                <tr>
+                    <th class="sortable-header" ng-click="sortBy('claimNumber')">
+                        Claim # <i class="fa" ng-class="getSortIcon('claimNumber')"></i>
+                    </th>
+                    <th class="sortable-header" ng-click="sortBy('policyNumber')">
+                        Policy # <i class="fa" ng-class="getSortIcon('policyNumber')"></i>
+                    </th>
+                    <th>Type</th>
+                    <th class="sortable-header" ng-click="sortBy('dateOfLoss')">
+                        Date of Loss <i class="fa" ng-class="getSortIcon('dateOfLoss')"></i>
+                    </th>
+                    <th class="sortable-header" ng-click="sortBy('status')">
+                        Status <i class="fa" ng-class="getSortIcon('status')"></i>
+                    </th>
+                    <th class="sortable-header" ng-click="sortBy('amount')">
+                        Amount <i class="fa" ng-class="getSortIcon('amount')"></i>
+                    </th>
+                    <th>Description</th>
+                    <th>Adjuster</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="claim in filteredClaims">
+                    <td><strong class="text-primary">{{ claim.claimNumber }}</strong></td>
+                    <td>{{ claim.policyNumber }}</td>
+                    <td>{{ claim.policyType }}</td>
+                    <td>{{ claim.dateOfLoss | kemperDate }}</td>
+                    <td>
+                        <span class="label" ng-class="getStatusClass(claim.status)">
+                            <i class="fa" ng-class="getStatusIcon(claim.status)"></i>
+                            {{ getStatusDisplayName(claim.status) }}
+                        </span>
+                    </td>
+                    <td>{{ claim.amount | kemperCurrency }}</td>
+                    <td class="description-cell">{{ claim.description | limitTo:60 }}{{ claim.description.length > 60 ? '...' : '' }}</td>
+                    <td>{{ claim.adjusterName || 'Pending' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Card View -->
+    <div class="row" ng-if="!isLoading && viewMode === 'cards' && filteredClaims.length > 0">
+        <div class="col-md-6 col-lg-4" ng-repeat="claim in filteredClaims">
+            <div class="claim-card panel panel-default">
+                <div class="panel-heading">
+                    <div class="row">
+                        <div class="col-xs-8">
+                            <strong>{{ claim.claimNumber }}</strong>
+                        </div>
+                        <div class="col-xs-4 text-right">
+                            <span class="label" ng-class="getStatusClass(claim.status)">
+                                {{ getStatusDisplayName(claim.status) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <p class="claim-description">{{ claim.description | limitTo:120 }}{{ claim.description.length > 120 ? '...' : '' }}</p>
+                    <hr>
+                    <div class="row small">
+                        <div class="col-xs-6">
+                            <strong>Policy:</strong> {{ claim.policyNumber }}
+                        </div>
+                        <div class="col-xs-6">
+                            <strong>Type:</strong> {{ claim.policyType }}
+                        </div>
+                    </div>
+                    <div class="row small" style="margin-top: 5px;">
+                        <div class="col-xs-6">
+                            <strong>Date of Loss:</strong><br>
+                            {{ claim.dateOfLoss | kemperDate:'short' }}
+                        </div>
+                        <div class="col-xs-6">
+                            <strong>Amount:</strong><br>
+                            <span class="text-primary">{{ claim.amount | kemperCurrency }}</span>
+                        </div>
+                    </div>
+                    <div class="row small" style="margin-top: 5px;">
+                        <div class="col-xs-12">
+                            <strong>Adjuster:</strong>
+                            {{ claim.adjusterName || 'Pending Assignment' }}
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    <small class="text-muted">
+                        <i class="fa fa-clock-o"></i>
+                        Last updated: {{ claim.lastUpdated | kemperDate:'short' }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="panel panel-default" ng-if="!isLoading && filteredClaims.length === 0">
+        <div class="panel-body text-center" style="padding: 40px;">
+            <i class="fa fa-folder-open-o fa-3x text-muted"></i>
+            <h3 class="text-muted">No claims found</h3>
+            <p class="text-muted" ng-if="filters.searchQuery || filters.status">
+                Try adjusting your search or filter criteria.
+            </p>
+            <p class="text-muted" ng-if="!filters.searchQuery && !filters.status">
+                You haven't filed any claims yet.
+            </p>
+            <button class="btn btn-primary" ng-click="submitNewClaim()">
+                <i class="fa fa-plus"></i> File a Claim
+            </button>
+        </div>
+    </div>
+</div>

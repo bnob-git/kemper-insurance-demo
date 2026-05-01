@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    =========================================================================
+    Kemper Insurance - web.xml (Legacy WAR Deployment Descriptor)
+    Servlet 3.1 / Tomcat 8.5+
+    =========================================================================
+
+    LEGACY: web.xml is present alongside WebAppInitializer.java.
+    This represents the common "half-migrated" state in real enterprise projects:
+      - web.xml was the original configuration
+      - WebAppInitializer.java was added during a Servlet 3.0 upgrade
+      - Neither was removed — both co-exist
+
+    In a Servlet 3.0+ container, if WebAppInitializer is on the classpath,
+    it takes precedence for DispatcherServlet registration. This web.xml's
+    servlet definitions would conflict — in practice teams comment out or
+    partially remove web.xml entries as they migrate.
+
+    MIGRATION: Delete this file entirely when migrating to Spring Boot.
+    Spring Boot's embedded Tomcat requires no web.xml or WebAppInitializer.
+    =========================================================================
+-->
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+             http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
+         version="3.1"
+         metadata-complete="false">
+
+    <display-name>Kemper Insurance Portal</display-name>
+    <description>Legacy Spring MVC 5.x Insurance Management Application</description>
+
+    <!-- ================================================================
+         LEGACY: Context configuration file location.
+         This tells the ContextLoaderListener where to find the root
+         application context (services, repositories, security).
+         WebAppInitializer.java ALSO sets this up — both are present.
+         Migration: Eliminated entirely by Spring Boot.
+    ================================================================ -->
+    <context-param>
+        <param-name>contextConfigLocation</param-name>
+        <param-value>classpath:applicationContext.xml</param-value>
+    </context-param>
+
+    <!-- ================================================================
+         LEGACY: ContextLoaderListener bootstraps the root Spring context.
+         Migration: SpringApplication.run() in Spring Boot replaces this.
+    ================================================================ -->
+    <listener>
+        <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+    </listener>
+
+    <!-- ================================================================
+         LEGACY: Character encoding filter — must be first.
+         Migration: Spring Boot auto-registers CharacterEncodingFilter
+         via HttpEncodingAutoConfiguration (spring.http.encoding.*).
+    ================================================================ -->
+    <filter>
+        <filter-name>encodingFilter</filter-name>
+        <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
+        <init-param>
+            <param-name>encoding</param-name>
+            <param-value>UTF-8</param-value>
+        </init-param>
+        <init-param>
+            <param-name>forceEncoding</param-name>
+            <param-value>true</param-value>
+        </init-param>
+    </filter>
+    <filter-mapping>
+        <filter-name>encodingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <!-- ================================================================
+         LEGACY: Spring Security DelegatingFilterProxy.
+         Delegates to the "springSecurityFilterChain" bean in the root context.
+         Migration: Spring Boot auto-registers the security filter chain.
+    ================================================================ -->
+    <filter>
+        <filter-name>springSecurityFilterChain</filter-name>
+        <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>springSecurityFilterChain</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <!-- ================================================================
+         LEGACY: DispatcherServlet — the Spring MVC front controller.
+         Note: This is REDUNDANT alongside WebAppInitializer.java.
+         In this project it is intentionally commented out to avoid
+         double-registration, but left here for reference/documentation.
+
+         Migration: Spring Boot registers DispatcherServlet automatically
+         via DispatcherServletAutoConfiguration.
+    ================================================================
+
+    <servlet>
+        <servlet-name>dispatcher</servlet-name>
+        <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+        <init-param>
+            <param-name>contextClass</param-name>
+            <param-value>org.springframework.web.context.support.AnnotationConfigWebApplicationContext</param-value>
+        </init-param>
+        <init-param>
+            <param-name>contextConfigLocation</param-name>
+            <param-value>com.kemper.insurance.config.WebMvcConfig</param-value>
+        </init-param>
+        <load-on-startup>1</load-on-startup>
+        <async-supported>true</async-supported>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>dispatcher</servlet-name>
+        <url-pattern>/</url-pattern>
+    </servlet-mapping>
+
+    -->
+
+    <!-- ================================================================
+         Session configuration.
+         LEGACY: Cookie-based sessions configured here for non-REST pages.
+         Our REST API is stateless (JWT), but leaving session config as
+         it might be needed for other parts of the app.
+         Migration: spring.session.* or just STATELESS security config in Boot.
+    ================================================================ -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+            <secure>false</secure><!-- Set to true in production (HTTPS only) -->
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+    <!-- ================================================================
+         LEGACY: Static error page mapping.
+         Migration: Spring Boot provides BasicErrorController (/error)
+         and a customizable ErrorController interface.
+    ================================================================ -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error/404.html</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error/500.html</location>
+    </error-page>
+
+    <!-- ================================================================
+         LEGACY: MIME type mappings (usually handled by the container).
+         Migration: Not needed in Spring Boot.
+    ================================================================ -->
+    <mime-mapping>
+        <extension>json</extension>
+        <mime-type>application/json;charset=UTF-8</mime-type>
+    </mime-mapping>
+
+</web-app>

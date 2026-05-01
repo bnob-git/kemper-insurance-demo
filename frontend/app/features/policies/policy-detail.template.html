@@ -1,0 +1,261 @@
+<!-- Policy Detail Template -->
+<div class="policy-detail-page">
+
+    <!-- Loading -->
+    <loading-spinner ng-if="isLoading"></loading-spinner>
+
+    <!-- Not Found -->
+    <div class="text-center" ng-if="policyNotFound && !isLoading" style="padding: 60px 0;">
+        <i class="fa fa-exclamation-triangle fa-4x text-warning"></i>
+        <h2>Policy Not Found</h2>
+        <p class="text-muted">The policy you're looking for doesn't exist or has been removed.</p>
+        <button class="btn btn-primary" ng-click="goBack()">
+            <i class="fa fa-arrow-left"></i> Back to Policies
+        </button>
+    </div>
+
+    <!-- Policy Content -->
+    <div ng-if="policy && !isLoading">
+
+        <!-- Breadcrumb -->
+        <ol class="breadcrumb">
+            <li><a ui-sref="dashboard"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+            <li><a ui-sref="policies"><i class="fa fa-file-text-o"></i> Policies</a></li>
+            <li class="active">{{ policy.policyNumber }}</li>
+        </ol>
+
+        <!-- Page Header -->
+        <div class="page-header policy-detail-header">
+            <div class="row">
+                <div class="col-md-8">
+                    <h1>
+                        <i class="fa" ng-class="getCoverageIcon(policy.coverageType)"></i>
+                        {{ policy.policyNumber }}
+                        <span class="label" ng-class="getStatusClass(policy.status)" style="font-size: 14px; vertical-align: middle;">
+                            {{ policy.status }}
+                        </span>
+                    </h1>
+                    <p class="lead text-muted">{{ policy.description }}</p>
+                </div>
+                <div class="col-md-4 text-right" style="padding-top: 20px;">
+                    <button class="btn btn-default" ng-click="goBack()">
+                        <i class="fa fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn btn-default" ng-click="printPolicy()">
+                        <i class="fa fa-print"></i> Print
+                    </button>
+                    <button class="btn btn-primary" ng-click="fileClaim()" ng-if="policy.status === 'Active'">
+                        <i class="fa fa-plus"></i> File Claim
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expiring Soon Alert -->
+        <div class="alert alert-warning" ng-if="isExpiringSoon()">
+            <i class="fa fa-exclamation-triangle"></i>
+            <strong>Expiring Soon!</strong> This policy expires in <strong>{{ daysUntilExpiry() }}</strong> days.
+            Please contact your agent about renewal.
+        </div>
+
+        <!-- Tab Navigation -->
+        <ul class="nav nav-tabs" role="tablist">
+            <li ng-class="{'active': activeTab === 'details'}">
+                <a href="" ng-click="setActiveTab('details')">
+                    <i class="fa fa-info-circle"></i> Details
+                </a>
+            </li>
+            <li ng-class="{'active': activeTab === 'coverage'}">
+                <a href="" ng-click="setActiveTab('coverage')">
+                    <i class="fa fa-shield"></i> Coverage
+                </a>
+            </li>
+            <li ng-class="{'active': activeTab === 'claims'}">
+                <a href="" ng-click="setActiveTab('claims')">
+                    <i class="fa fa-folder-open-o"></i> Related Claims
+                    <span class="badge" ng-if="relatedClaims.length">{{ relatedClaims.length }}</span>
+                </a>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" style="padding-top: 20px;">
+
+            <!-- Details Tab -->
+            <div id="tab-details" class="tab-pane" ng-show="activeTab === 'details'">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">
+                                <h3 class="panel-title"><i class="fa fa-user"></i> Policyholder Information</h3>
+                            </div>
+                            <div class="panel-body">
+                                <dl class="dl-horizontal">
+                                    <dt>Name</dt>
+                                    <dd>{{ policy.holderName }}</dd>
+
+                                    <dt>Email</dt>
+                                    <dd><a href="mailto:{{ policy.holderEmail }}">{{ policy.holderEmail }}</a></dd>
+
+                                    <dt>Agent Code</dt>
+                                    <dd>{{ policy.agentCode }}</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">
+                                <h3 class="panel-title"><i class="fa fa-calendar"></i> Policy Dates</h3>
+                            </div>
+                            <div class="panel-body">
+                                <dl class="dl-horizontal">
+                                    <dt>Effective Date</dt>
+                                    <dd>{{ policy.effectiveDate | kemperDate:'long' }}</dd>
+
+                                    <dt>Expiration Date</dt>
+                                    <dd>{{ policy.expirationDate | kemperDate:'long' }}</dd>
+
+                                    <dt>Created</dt>
+                                    <dd>{{ policy.createdDate | kemperDate:'long' }}</dd>
+
+                                    <dt>Payment Freq.</dt>
+                                    <dd>{{ policy.paymentFrequency }}</dd>
+
+                                    <dt>Last Payment</dt>
+                                    <dd>{{ policy.lastPaymentDate | kemperDate:'short' || 'N/A' }}</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Property-specific details -->
+                <div class="panel panel-default" ng-if="policy.propertyAddress">
+                    <div class="panel-heading">
+                        <h3 class="panel-title"><i class="fa fa-map-marker"></i> Property Information</h3>
+                    </div>
+                    <div class="panel-body">
+                        <dl class="dl-horizontal">
+                            <dt>Property Address</dt>
+                            <dd>{{ policy.propertyAddress }}</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Vehicle-specific details -->
+                <div class="panel panel-default" ng-if="policy.vehicleVin">
+                    <div class="panel-heading">
+                        <h3 class="panel-title"><i class="fa fa-car"></i> Vehicle Information</h3>
+                    </div>
+                    <div class="panel-body">
+                        <dl class="dl-horizontal">
+                            <dt>VIN</dt>
+                            <dd><code>{{ policy.vehicleVin }}</code></dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Life insurance specific -->
+                <div class="panel panel-default" ng-if="policy.beneficiary">
+                    <div class="panel-heading">
+                        <h3 class="panel-title"><i class="fa fa-heart"></i> Beneficiary Information</h3>
+                    </div>
+                    <div class="panel-body">
+                        <dl class="dl-horizontal">
+                            <dt>Primary Beneficiary</dt>
+                            <dd>{{ policy.beneficiary }}</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="panel panel-default" ng-if="policy.notes">
+                    <div class="panel-heading">
+                        <h3 class="panel-title"><i class="fa fa-sticky-note-o"></i> Notes</h3>
+                    </div>
+                    <div class="panel-body">
+                        <p>{{ policy.notes }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coverage Tab -->
+            <div id="tab-coverage" class="tab-pane" ng-show="activeTab === 'coverage'">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="panel panel-primary">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Annual Premium</h3>
+                            </div>
+                            <div class="panel-body text-center">
+                                <h2 class="text-primary">{{ policy.premium | kemperCurrency }}</h2>
+                                <p class="text-muted">per year</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="panel panel-info">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Coverage Limit</h3>
+                            </div>
+                            <div class="panel-body text-center">
+                                <h2 class="text-info">{{ policy.coverageLimit | kemperCurrency }}</h2>
+                                <p class="text-muted">maximum coverage</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="panel panel-warning">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Deductible</h3>
+                            </div>
+                            <div class="panel-body text-center">
+                                <h2 class="text-warning">{{ policy.deductible | kemperCurrency }}</h2>
+                                <p class="text-muted">per claim</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Claims Tab -->
+            <div id="tab-claims" class="tab-pane" ng-show="activeTab === 'claims'">
+                <div ng-if="relatedClaims.length === 0" class="text-center" style="padding: 40px;">
+                    <i class="fa fa-folder-open-o fa-3x text-muted"></i>
+                    <h3 class="text-muted">No Claims</h3>
+                    <p class="text-muted">There are no claims associated with this policy.</p>
+                    <button class="btn btn-primary" ng-click="fileClaim()" ng-if="policy.status === 'Active'">
+                        <i class="fa fa-plus"></i> File a Claim
+                    </button>
+                </div>
+
+                <table class="table table-hover" ng-if="relatedClaims.length > 0">
+                    <thead>
+                        <tr>
+                            <th>Claim #</th>
+                            <th>Date of Loss</th>
+                            <th>Status</th>
+                            <th>Amount</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="claim in relatedClaims">
+                            <td><strong>{{ claim.claimNumber }}</strong></td>
+                            <td>{{ claim.dateOfLoss | kemperDate:'short' }}</td>
+                            <td>
+                                <span class="label" ng-class="getStatusClass(claim.status)">
+                                    {{ claim.status }}
+                                </span>
+                            </td>
+                            <td>{{ claim.amount | kemperCurrency }}</td>
+                            <td>{{ claim.description }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
