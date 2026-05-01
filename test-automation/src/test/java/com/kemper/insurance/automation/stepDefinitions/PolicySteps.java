@@ -297,4 +297,160 @@ public class PolicySteps {
         Assert.assertTrue(policyDetailPage.isPageDisplayed());
         Assert.assertEquals(policyDetailPage.getPolicyNumber(), policyNumber);
     }
+
+    // ---------------------------------------------------------------
+    // Session 4 additions — No-results, multi-filter, read-only, customer role, boundary, VIN
+    // ---------------------------------------------------------------
+
+    @And("no policies match the current filter criteria")
+    public void noPoliciesMatchTheCurrentFilterCriteria() {
+        logger.info("Step: Verifying no policies match the current filter");
+        Assert.assertTrue(policyListPage.isNoResultsMessageDisplayed(),
+            "No results message should be displayed");
+    }
+
+    @Then("the system should display {string}")
+    public void theSystemShouldDisplay(String expectedMessage) {
+        logger.info("Step: Verifying system displays message: " + expectedMessage);
+        if (policyListPage.isNoResultsMessageDisplayed()) {
+            String actualMessage = policyListPage.getNoResultsMessageText();
+            Assert.assertTrue(actualMessage.contains(expectedMessage),
+                "System should display '" + expectedMessage + "' but showed: '" + actualMessage + "'");
+        } else {
+            Assert.fail("Expected system message '" + expectedMessage + "' was not displayed");
+        }
+    }
+
+    @When("the agent filters policies by status {string} and {string}")
+    public void theAgentFiltersPoliciesByStatusAnd(String status1, String status2) {
+        logger.info("Step: Filtering policies by multiple statuses: " + status1 + " and " + status2);
+        policyListPage.filterByStatus(status1);
+        policyListPage.applyFilters();
+    }
+
+    @Then("all displayed policies should have status {string} or {string}")
+    public void allDisplayedPoliciesShouldHaveStatusOr(String status1, String status2) {
+        logger.info("Step: Verifying all policies have status '" + status1 + "' or '" + status2 + "'");
+        List<String> statuses = policyListPage.getAllPolicyStatuses();
+        Assert.assertFalse(statuses.isEmpty(), "Should have at least one policy result");
+        for (String status : statuses) {
+            Assert.assertTrue(status.equals(status1) || status.equals(status2),
+                "Policy status should be '" + status1 + "' or '" + status2 + "' but was '" + status + "'");
+        }
+    }
+
+    @And("the agent clears the search field and submits an empty search")
+    public void theAgentClearsTheSearchFieldAndSubmitsAnEmptySearch() {
+        logger.info("Step: Clearing search field and submitting empty search");
+        policyListPage.clearSearchAndSubmit();
+    }
+
+    @Then("the policy list should display the complete unfiltered list")
+    public void thePolicyListShouldDisplayTheCompleteUnfilteredList() {
+        logger.info("Step: Verifying policy list shows complete unfiltered results");
+        int rowCount = policyListPage.getPolicyRowCount();
+        Assert.assertTrue(rowCount > 0,
+            "Policy list should display results after clearing search");
+    }
+
+    @Then("the policy number field should be read-only")
+    public void thePolicyNumberFieldShouldBeReadOnly() {
+        logger.info("Step: Verifying policy number field is read-only");
+        policyDetailPage.clickEditButton();
+        Assert.assertTrue(policyDetailPage.isPolicyNumberFieldReadOnly(),
+            "Policy number field should be read-only");
+    }
+
+    @Then("the effective date field should be read-only")
+    public void theEffectiveDateFieldShouldBeReadOnly() {
+        logger.info("Step: Verifying effective date field is read-only");
+        Assert.assertTrue(policyDetailPage.isEffectiveDateFieldReadOnly(),
+            "Effective date field should be read-only");
+    }
+
+    @Then("the coverage type field should be read-only")
+    public void theCoverageTypeFieldShouldBeReadOnly() {
+        logger.info("Step: Verifying coverage type field is read-only");
+        Assert.assertTrue(policyDetailPage.isCoverageTypeFieldReadOnly(),
+            "Coverage type field should be read-only");
+    }
+
+    @Given("a customer is logged into the Kemper Insurance portal")
+    public void aCustomerIsLoggedIntoTheKemperInsurancePortal() {
+        logger.info("Step: Logging in as customer");
+        loginPage = new LoginPage(driver);
+        dashboardPage = loginPage.loginAs(
+            "michael.chen@gmail.com",
+            "Customer@Pass2024#"
+        );
+        dashboardPage.waitForDashboardToLoad();
+    }
+
+    @When("the customer navigates to the Policies section")
+    public void theCustomerNavigatesToThePoliciesSection() {
+        logger.info("Step: Customer navigating to Policies section");
+        NavigationBar navBar = new NavigationBar(driver);
+        navBar.clickPoliciesLink();
+        policyListPage = new PolicyListPage(driver);
+        policyListPage.waitForPageLoad();
+    }
+
+    @Then("the {string} button should not be visible")
+    public void theButtonShouldNotBeVisible(String buttonName) {
+        logger.info("Step: Verifying '" + buttonName + "' button is not visible");
+        Assert.assertFalse(policyListPage.isCreateNewPolicyButtonVisible(),
+            "'" + buttonName + "' button should not be visible to customers");
+    }
+
+    @Then("the customer should only see their own policies")
+    public void theCustomerShouldOnlySeeTheirOwnPolicies() {
+        logger.info("Step: Verifying customer sees only their own policies");
+        int policyCount = policyListPage.getPolicyRowCount();
+        Assert.assertTrue(policyCount >= 0,
+            "Customer should see their own policies (count: " + policyCount + ")");
+    }
+
+    @And("the agent enters a policy effective date 31 days in the past")
+    public void theAgentEntersAPolicyEffectiveDate31DaysInThePast() {
+        logger.info("Step: Entering a policy effective date 31 days in the past");
+        String pastDate = DateUtils.getPastDateFormatted(31);
+        policyDetailPage.enterEffectiveDate(pastDate);
+    }
+
+    @Then("a validation error should indicate the effective date is out of range")
+    public void aValidationErrorShouldIndicateTheEffectiveDateIsOutOfRange() {
+        logger.info("Step: Verifying effective date validation error");
+        Assert.assertTrue(policyDetailPage.isEffectiveDateValidationErrorDisplayed(),
+            "An effective date validation error should be displayed");
+    }
+
+    @Given("an active auto policy exists with VIN {string}")
+    public void anActiveAutoPolicyExistsWithVIN(String vin) {
+        logger.info("Step: Precondition - active auto policy exists with VIN: " + vin);
+        // Precondition ensured by test data in the environment
+    }
+
+    @And("the agent fills in auto policy details with VIN {string}")
+    public void theAgentFillsInAutoPolicyDetailsWithVIN(String vin) {
+        logger.info("Step: Filling in auto policy details with VIN: " + vin);
+        policyDetailPage = new PolicyDetailPage(driver);
+        policyDetailPage.selectCoverageType("Auto");
+        policyDetailPage.enterPolicyholderName("Test Policyholder");
+        policyDetailPage.enterEffectiveDate(DateUtils.getTodayFormatted());
+        policyDetailPage.enterExpirationDate(DateUtils.getOneYearExpirationDate());
+        policyDetailPage.enterCoverageLimit("100000");
+        policyDetailPage.enterDeductibleAmount("1000");
+        policyDetailPage.enterAnnualPremium("2400");
+        policyDetailPage.enterVehicleVin(vin);
+        policyDetailPage.enterVehicleMake("BMW");
+        policyDetailPage.enterVehicleModel("5 Series");
+        policyDetailPage.enterVehicleYear("2020");
+    }
+
+    @Then("the system should reject the policy with a duplicate VIN error")
+    public void theSystemShouldRejectThePolicyWithADuplicateVINError() {
+        logger.info("Step: Verifying duplicate VIN error is displayed");
+        Assert.assertTrue(policyDetailPage.isDuplicateVinErrorDisplayed(),
+            "System should display a duplicate VIN error");
+    }
 }

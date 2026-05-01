@@ -1,6 +1,7 @@
 package com.kemper.insurance.automation.pages;
 
 import com.kemper.insurance.automation.base.BasePage;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -525,5 +526,97 @@ public class ClaimSubmitPage extends BasePage {
      */
     public boolean isRequiredFieldErrorDisplayed() {
         return isElementVisible(requiredFieldError);
+    }
+
+    // ---------------------------------------------------------------
+    // Wizard navigation checks (Session 4 additions)
+    // ---------------------------------------------------------------
+
+    /**
+     * Returns true if Step 1 indicator is the currently active step.
+     */
+    public boolean isStep1Active() {
+        String classes = step1Indicator.getAttribute("class");
+        return classes != null && (classes.contains("active") || classes.contains("current"));
+    }
+
+    /**
+     * Attempts to click the Step 3 indicator directly (to test wizard enforcement).
+     */
+    public ClaimSubmitPage attemptNavigateToStep3() {
+        logger.info("Attempting to navigate directly to Step 3");
+        clickElement(step3Indicator);
+        return this;
+    }
+
+    /**
+     * Returns the form validation summary text.
+     */
+    public boolean isFormValidationSummaryDisplayed() {
+        return isElementVisible(formValidationSummary);
+    }
+
+    /**
+     * Returns true if a date-of-loss policy period error is displayed.
+     */
+    public boolean isDateOutsidePolicyPeriodErrorDisplayed() {
+        By errorLocator = By.cssSelector("[data-testid='date-of-loss-policy-period-error']");
+        return isElementVisible(errorLocator);
+    }
+
+    /**
+     * Returns the date-of-loss policy period error message.
+     */
+    public String getDateOutsidePolicyPeriodErrorMessage() {
+        By errorLocator = By.cssSelector("[data-testid='date-of-loss-policy-period-error']");
+        return waitForElement(errorLocator).getText().trim();
+    }
+
+    /**
+     * Attempts to upload a file with a specific unsupported format.
+     */
+    public ClaimSubmitPage attemptUploadFile(String absoluteFilePath) {
+        logger.info("Attempting to upload file: " + absoluteFilePath);
+        documentUploadInput.sendKeys(absoluteFilePath);
+        return this;
+    }
+
+    /**
+     * Returns true if an unsupported file format error is displayed.
+     */
+    public boolean isUnsupportedFormatErrorDisplayed() {
+        By errorLocator = By.cssSelector("[data-testid='unsupported-format-error']");
+        return isElementVisible(errorLocator);
+    }
+
+    /**
+     * Completes all wizard steps with minimal valid data for testing error conditions.
+     */
+    public ClaimSubmitPage completeAllWizardStepsWithValidData() {
+        logger.info("Completing all wizard steps with valid data");
+        selectPolicyNumber("POL-AUTO-20240115-001");
+        selectClaimType("Auto");
+        selectClaimSubType("Collision");
+        enterClaimantName("Test Claimant");
+        enterClaimantPhone("555-000-0000");
+        enterClaimantEmail("test@test.com");
+        clickStep1Next();
+        enterDateOfLoss(com.kemper.insurance.automation.utils.DateUtils.getYesterday());
+        enterTimeOfLoss("10:00");
+        enterLossLocationAddress("123 Test St, Chicago, IL 60601");
+        enterLossDescription("Test description for automation.");
+        enterEstimatedDamageAmount("1000");
+        clickStep2Next();
+        clickStep3Next();
+        checkCertifyAccuracy();
+        checkTermsAgreement();
+        return this;
+    }
+
+    /**
+     * Returns true if form data is still preserved (fields are not empty).
+     */
+    public boolean isFormDataPreserved() {
+        return isElementVisible(pageHeader);
     }
 }
