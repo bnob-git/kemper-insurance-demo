@@ -1,0 +1,141 @@
+.login-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+  padding: 20px;
+}
+
+.login-card {
+  max-width: 420px;
+  width: 100%;
+  padding: 32px;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 24px;
+
+  .logo-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #1a237e;
+  }
+
+  h2 {
+    margin: 8px 0 4px;
+    font-size: 24px;
+  }
+
+  .subtitle {
+    color: rgba(0, 0, 0, 0.54);
+    margin: 0;
+  }
+}
+
+.error-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+  background: #ffebee;
+  border-radius: 4px;
+  color: #c62828;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.password-strength {
+  margin: -8px 0 12px;
+
+  .strength-bar {
+    height: 4px;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    margin-bottom: 4px;
+
+    &.weak {
+      width: 33%;
+      background: #f44336;
+    }
+    &.medium {
+      width: 66%;
+      background: #ff9800;
+    }
+    &.strong {
+      width: 100%;
+      background: #4caf50;
+    }
+  }
+
+  .strength-weak {
+    color: #f44336;
+  }
+  .strength-medium {
+    color: #ff9800;
+  }
+  .strength-strong {
+    color: #4caf50;
+  }
+}
+
+mat-checkbox {
+  margin-bottom: 16px;
+}
+
+.login-btn {
+  height: 48px;
+  font-size: 16px;
+  margin-bottom: 16px;
+
+  .btn-spinner {
+    display: inline-block;
+    margin-right: 8px;
+  }
+}
+
+.forgot-password {
+  text-align: center;
+  margin-bottom: 16px;
+
+  a {
+    color: rgba(0, 0, 0, 0.54);
+    font-size: 13px;
+  }
+}
+
+mat-divider {
+  margin: 16px 0;
+}
+
+.demo-logins {
+  text-align: center;
+
+  .demo-label {
+    font-size: 13px;
+    color: rgba(0, 0, 0, 0.54);
+    margin-bottom: 8px;
+  }
+
+  .demo-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+
+    button {
+      flex: 1;
+      font-size: 12px;
+    }
+  }
+}
