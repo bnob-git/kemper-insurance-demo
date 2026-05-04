@@ -73,3 +73,17 @@ Feature: Dashboard
   Scenario: Dashboard welcome message includes the logged-in user's first name
     Then the dashboard should load successfully
     And the dashboard should display a welcome message for "Sarah"
+
+  # ---------------------------------------------------------------------------
+  # Scenario 9: Renewal alert banner
+  # ---------------------------------------------------------------------------
+  @renewal-alert
+  Scenario: Dashboard displays renewal alert banner when policies are expiring
+    Then the renewal alert banner should be displayed
+
+  # ---------------------------------------------------------------------------
+  # Scenario 10: Notifications panel
+  # ---------------------------------------------------------------------------
+  @notifications
+  Scenario: Dashboard notifications panel is visible
+    Then the notifications panel should display at least 0 notifications

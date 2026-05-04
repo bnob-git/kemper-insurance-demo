@@ -52,6 +52,17 @@ public class UserTestData {
         true
     );
 
+    public static final UserTestData VALID_ADJUSTER = new UserTestData(
+        "james.adjuster@kemper.com",
+        "Adjuster@Secure2024!",
+        "ADJUSTER",
+        "James",
+        "Williams",
+        "312-555-0404",
+        null,
+        true
+    );
+
     public static final UserTestData LOCKED_ACCOUNT = new UserTestData(
         "locked.user@kemper.com",
         "AnyPassword123",

@@ -5,7 +5,6 @@ import com.kemper.insurance.automation.config.DriverFactory;
 import com.kemper.insurance.automation.pages.*;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
-import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -22,8 +21,9 @@ import org.testng.Assert;
  *   <li>Navigation via navigation bar</li>
  *   <li>Common page assertions (title, URL)</li>
  *   <li>Logout / session management</li>
- *   <li>Dashboard-specific steps</li>
  * </ul>
+ *
+ * <p>Dashboard-specific step definitions live in {@link DashboardSteps}.
  */
 public class CommonSteps {
 
@@ -31,7 +31,6 @@ public class CommonSteps {
 
     private WebDriver driver;
     private LoginPage loginPage;
-    private DashboardPage dashboardPage;
     private NavigationBar navBar;
     private CommonElements commonElements;
     private ConfigManager config;
@@ -82,82 +81,6 @@ public class CommonSteps {
             case "claims":    navBar.clickClaimsLink();    break;
             default:
                 throw new IllegalArgumentException("Unknown nav link: " + linkName);
-        }
-    }
-
-    // ---------------------------------------------------------------
-    // Dashboard steps
-    // ---------------------------------------------------------------
-
-    @Given("the user is on the dashboard")
-    public void theUserIsOnTheDashboard() {
-        dashboardPage = new DashboardPage(DriverFactory.getDriver());
-        dashboardPage.waitForDashboardToLoad();
-        Assert.assertTrue(dashboardPage.isDashboardDisplayed(),
-            "User should be on the dashboard");
-    }
-
-    @Then("the dashboard should load successfully")
-    public void theDashboardShouldLoadSuccessfully() {
-        logger.info("Step: Verifying dashboard loaded successfully");
-        dashboardPage = new DashboardPage(DriverFactory.getDriver());
-        dashboardPage.waitForDashboardToLoad();
-        Assert.assertTrue(dashboardPage.isDashboardDisplayed(),
-            "Dashboard should be displayed");
-    }
-
-    @Then("the dashboard policy summary should show {string} active policies")
-    public void theDashboardPolicySummaryShouldShowActivePolicies(String expectedCountStr) {
-        logger.info("Step: Verifying active policies count on dashboard: " + expectedCountStr);
-        int expected = Integer.parseInt(expectedCountStr);
-        int actual = dashboardPage.getActivePoliciesCount();
-        Assert.assertEquals(actual, expected,
-            "Active policies count should be " + expected + " but was " + actual);
-    }
-
-    @Then("the dashboard should display recent claims activity")
-    public void theDashboardShouldDisplayRecentClaimsActivity() {
-        logger.info("Step: Verifying recent claims activity section is visible");
-        Assert.assertTrue(dashboardPage.isRecentClaimsSectionDisplayed(),
-            "Recent claims activity section should be visible on dashboard");
-        Assert.assertTrue(dashboardPage.getRecentClaimsRowCount() > 0,
-            "There should be at least one recent claim activity row");
-    }
-
-    @Then("the total premium amount should be displayed on the dashboard")
-    public void theTotalPremiumAmountShouldBeDisplayed() {
-        logger.info("Step: Verifying total premium amount is displayed");
-        String premium = dashboardPage.getTotalPremiumAmount();
-        Assert.assertFalse(premium.isEmpty(), "Total premium amount should be displayed");
-        Assert.assertTrue(premium.contains("$"),
-            "Premium amount should include $ symbol, but was: " + premium);
-    }
-
-    @Then("the quick action link {string} should navigate to the correct page")
-    public void theQuickActionLinkShouldNavigateToCorrectPage(String linkName) {
-        logger.info("Step: Verifying quick link navigation: " + linkName);
-        dashboardPage = new DashboardPage(DriverFactory.getDriver());
-        switch (linkName.toLowerCase()) {
-            case "file a new claim":
-            case "new claim":
-                ClaimSubmitPage claimPage = dashboardPage.clickQuickLinkNewClaim();
-                Assert.assertTrue(claimPage.isPageDisplayed(),
-                    "Clicking 'New Claim' should navigate to claim submission form");
-                break;
-            case "view all policies":
-            case "view policies":
-                PolicyListPage policyPage = dashboardPage.clickQuickLinkViewPolicies();
-                Assert.assertTrue(policyPage.isPageDisplayed(),
-                    "Clicking 'View Policies' should navigate to policy list");
-                break;
-            case "view all claims":
-            case "view claims":
-                ClaimListPage claimsPage = dashboardPage.clickQuickLinkViewClaims();
-                Assert.assertTrue(claimsPage.isPageDisplayed(),
-                    "Clicking 'View Claims' should navigate to claims list");
-                break;
-            default:
-                throw new IllegalArgumentException("Unknown quick link: " + linkName);
         }
     }
 
