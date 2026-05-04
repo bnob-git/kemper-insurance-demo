@@ -1,0 +1,52 @@
+<footer class="kemper-footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4">
+        <h4><i class="fa fa-shield"></i> Kemper Insurance</h4>
+        <p class="text-muted">
+          Protecting what matters most since 1912. Your trusted insurance partner
+          for auto, home, life, and commercial coverage.
+        </p>
+      </div>
+      <div class="col-md-4">
+        <h4>Quick Links</h4>
+        <ul class="list-unstyled footer-links">
+          <li><a [routerLink]="['/dashboard']"><i class="fa fa-angle-right"></i> Dashboard</a></li>
+          <li><a [routerLink]="['/policies']"><i class="fa fa-angle-right"></i> My Policies</a></li>
+          <li><a [routerLink]="['/claims']"><i class="fa fa-angle-right"></i> My Claims</a></li>
+          <li><a [routerLink]="['/claims/new']"><i class="fa fa-angle-right"></i> File a Claim</a></li>
+        </ul>
+      </div>
+      <div class="col-md-4">
+        <h4>Contact Support</h4>
+        <ul class="list-unstyled footer-contact">
+          <li>
+            <i class="fa fa-phone"></i>
+            <a [attr.href]="'tel:' + supportPhone">{{ supportPhone }}</a>
+          </li>
+          <li>
+            <i class="fa fa-envelope"></i>
+            <a [attr.href]="'mailto:' + supportEmail">{{ supportEmail }}</a>
+          </li>
+          <li>
+            <i class="fa fa-clock-o"></i>
+            Mon-Fri 8AM - 8PM EST
+          </li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="row">
+      <div class="col-md-6">
+        <p class="text-muted small">
+          &copy; {{ currentYear }} Kemper Insurance. All rights reserved.
+        </p>
+      </div>
+      <div class="col-md-6 text-right">
+        <p class="text-muted small">
+          Agent Portal v{{ appVersion }}
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>

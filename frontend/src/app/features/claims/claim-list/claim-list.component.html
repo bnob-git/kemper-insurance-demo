@@ -1,0 +1,220 @@
+<div class="claim-list-page">
+
+  <div class="page-header">
+    <div class="row">
+      <div class="col-md-6">
+        <h1>
+          <i class="fa fa-folder-open-o"></i> {{ pageTitle }}
+        </h1>
+        <p class="text-muted">Track and manage your insurance claims.</p>
+      </div>
+      <div class="col-md-6 text-right" style="padding-top: 20px;">
+        <div class="btn-group" role="group" style="margin-right: 10px;">
+          <button
+            class="btn btn-default"
+            [class.active]="viewMode() === 'table'"
+            (click)="setViewMode('table')"
+          >
+            <i class="fa fa-th-list"></i>
+          </button>
+          <button
+            class="btn btn-default"
+            [class.active]="viewMode() === 'cards'"
+            (click)="setViewMode('cards')"
+          >
+            <i class="fa fa-th-large"></i>
+          </button>
+        </div>
+        <button class="btn btn-primary" (click)="submitNewClaim()">
+          <i class="fa fa-plus"></i> File New Claim
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (!isLoading()) {
+    <div class="row status-summary">
+      <div class="col-md-12">
+        <span class="status-badge" (click)="setStatusFilter('')">
+          <span class="badge">{{ claims().length }}</span> All
+        </span>
+        <span class="status-badge" (click)="setStatusFilter('Open')">
+          <span class="badge badge-info">{{ getStatusCount('Open') }}</span> Open
+        </span>
+        <span class="status-badge" (click)="setStatusFilter('InReview')">
+          <span class="badge badge-warning">{{ getStatusCount('InReview') }}</span> In Review
+        </span>
+        <span class="status-badge" (click)="setStatusFilter('Settled')">
+          <span class="badge badge-success">{{ getStatusCount('Settled') }}</span> Settled
+        </span>
+        <span class="status-badge" (click)="setStatusFilter('Denied')">
+          <span class="badge badge-danger">{{ getStatusCount('Denied') }}</span> Denied
+        </span>
+      </div>
+    </div>
+  }
+
+  <div class="panel panel-default filters-panel" style="margin-top: 15px;">
+    <div class="panel-body">
+      <form [formGroup]="filtersForm">
+        <div class="row">
+          <div class="col-md-5">
+            <div class="input-group">
+              <span class="input-group-addon"><i class="fa fa-search"></i></span>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Search claims by number, description, policy..."
+                formControlName="searchQuery"
+              />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select class="form-control" formControlName="status">
+              <option value="">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="InReview">In Review</option>
+              <option value="Settled">Settled</option>
+              <option value="Denied">Denied</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="button" class="btn btn-default btn-block" (click)="clearFilters()">
+              <i class="fa fa-times"></i> Clear
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <app-loading-spinner />
+  } @else {
+    <p class="text-muted results-count">
+      Showing {{ filteredClaims().length }} of {{ claims().length }} claims
+    </p>
+  }
+
+  @if (!isLoading() && viewMode() === 'table' && filteredClaims().length > 0) {
+    <div class="table-responsive">
+      <table class="table table-hover table-striped claims-table">
+        <thead>
+          <tr>
+            <th class="sortable-header" (click)="toggleSort('claimNumber')">
+              Claim # <i class="fa" [class]="getSortIcon('claimNumber')"></i>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('policyNumber')">
+              Policy # <i class="fa" [class]="getSortIcon('policyNumber')"></i>
+            </th>
+            <th>Type</th>
+            <th class="sortable-header" (click)="toggleSort('dateOfLoss')">
+              Date of Loss <i class="fa" [class]="getSortIcon('dateOfLoss')"></i>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('status')">
+              Status <i class="fa" [class]="getSortIcon('status')"></i>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('amount')">
+              Amount <i class="fa" [class]="getSortIcon('amount')"></i>
+            </th>
+            <th>Description</th>
+            <th>Adjuster</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (claim of filteredClaims(); track claim.id) {
+            <tr>
+              <td><strong class="text-primary">{{ claim.claimNumber }}</strong></td>
+              <td>{{ claim.policyNumber }}</td>
+              <td>{{ claim.policyType }}</td>
+              <td>{{ claim.dateOfLoss | kemperDate }}</td>
+              <td>
+                <span class="label" [ngClass]="getStatusClass(claim.status)">
+                  <i class="fa" [class]="getStatusIcon(claim.status)"></i>
+                  {{ getStatusDisplayName(claim.status) }}
+                </span>
+              </td>
+              <td>{{ claim.amount | kemperCurrency }}</td>
+              <td class="description-cell">{{ truncate(claim.description, 60) }}</td>
+              <td>{{ claim.adjusterName || 'Pending' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!isLoading() && viewMode() === 'cards' && filteredClaims().length > 0) {
+    <div class="row">
+      @for (claim of filteredClaims(); track claim.id) {
+        <div class="col-md-6 col-lg-4">
+          <div class="claim-card panel panel-default">
+            <div class="panel-heading">
+              <div class="row">
+                <div class="col-xs-8">
+                  <strong>{{ claim.claimNumber }}</strong>
+                </div>
+                <div class="col-xs-4 text-right">
+                  <span class="label" [ngClass]="getStatusClass(claim.status)">
+                    {{ getStatusDisplayName(claim.status) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <p class="claim-description">{{ truncate(claim.description, 120) }}</p>
+              <hr />
+              <div class="row small">
+                <div class="col-xs-6">
+                  <strong>Policy:</strong> {{ claim.policyNumber }}
+                </div>
+                <div class="col-xs-6">
+                  <strong>Type:</strong> {{ claim.policyType }}
+                </div>
+              </div>
+              <div class="row small" style="margin-top: 5px;">
+                <div class="col-xs-6">
+                  <strong>Date of Loss:</strong><br />
+                  {{ claim.dateOfLoss | kemperDate: 'short' }}
+                </div>
+                <div class="col-xs-6">
+                  <strong>Amount:</strong><br />
+                  <span class="text-primary">{{ claim.amount | kemperCurrency }}</span>
+                </div>
+              </div>
+              <div class="row small" style="margin-top: 5px;">
+                <div class="col-xs-12">
+                  <strong>Adjuster:</strong>
+                  {{ claim.adjusterName || 'Pending Assignment' }}
+                </div>
+              </div>
+            </div>
+            <div class="panel-footer">
+              <small class="text-muted">
+                <i class="fa fa-clock-o"></i>
+                Last updated: {{ claim.lastUpdated | kemperDate: 'short' }}
+              </small>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!isLoading() && filteredClaims().length === 0) {
+    <div class="panel panel-default">
+      <div class="panel-body text-center" style="padding: 40px;">
+        <i class="fa fa-folder-open-o fa-3x text-muted"></i>
+        <h3 class="text-muted">No claims found</h3>
+        @if (filtersForm.value.searchQuery || filtersForm.value.status) {
+          <p class="text-muted">Try adjusting your search or filter criteria.</p>
+        } @else {
+          <p class="text-muted">You haven't filed any claims yet.</p>
+        }
+        <button class="btn btn-primary" (click)="submitNewClaim()">
+          <i class="fa fa-plus"></i> File a Claim
+        </button>
+      </div>
+    </div>
+  }
+</div>

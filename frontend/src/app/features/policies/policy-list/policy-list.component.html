@@ -1,0 +1,181 @@
+<div class="policy-list-page">
+
+  <div class="page-header">
+    <div class="row">
+      <div class="col-md-6">
+        <h1>
+          <i class="fa fa-file-text-o"></i> {{ pageTitle }}
+        </h1>
+        <p class="text-muted">Manage and view all insurance policies.</p>
+      </div>
+      <div class="col-md-6 text-right" style="padding-top: 20px;">
+        <button class="btn btn-default" (click)="exportToCsv()">
+          <i class="fa fa-download"></i> Export CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel panel-default filters-panel">
+    <div class="panel-body">
+      <form [formGroup]="filtersForm">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="form-group">
+              <div class="input-group">
+                <span class="input-group-addon"><i class="fa fa-search"></i></span>
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Search by policy #, name, or description..."
+                  formControlName="searchQuery"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <select class="form-control" formControlName="coverageType">
+                <option value="">All Coverage Types</option>
+                <option value="Auto">Auto</option>
+                <option value="Home">Home</option>
+                <option value="Life">Life</option>
+                <option value="Commercial">Commercial</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <select class="form-control" formControlName="status">
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Pending">Pending</option>
+                <option value="Cancelled">Cancelled</option>
+                <option value="Expired">Expired</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <button type="button" class="btn btn-default btn-block" (click)="clearFilters()">
+              <i class="fa fa-times"></i> Clear
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <app-loading-spinner />
+  }
+
+  @if (!isLoading()) {
+    <div class="row">
+      <div class="col-md-12">
+        <p class="text-muted results-count">
+          Showing {{ pagedPolicies().length }} of {{ totalItems() }} policies
+          @if (hasFilters()) {
+            <span>(filtered)</span>
+          }
+        </p>
+      </div>
+    </div>
+  }
+
+  <div id="policy-table-anchor"></div>
+
+  @if (!isLoading() && pagedPolicies().length > 0) {
+    <div class="table-responsive">
+      <table class="table table-hover table-striped policy-table">
+        <thead>
+          <tr>
+            <th class="sortable-header" (click)="toggleSort('policyNumber')">
+              Policy # <i class="fa" [class]="getSortIcon('policyNumber')"></i>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('holderName')">
+              Policyholder <i class="fa" [class]="getSortIcon('holderName')"></i>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('coverageType')">
+              Type <i class="fa" [class]="getSortIcon('coverageType')"></i>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('status')">
+              Status <i class="fa" [class]="getSortIcon('status')"></i>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('premium')">
+              Premium <i class="fa" [class]="getSortIcon('premium')"></i>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('effectiveDate')">
+              Effective <i class="fa" [class]="getSortIcon('effectiveDate')"></i>
+            </th>
+            <th class="sortable-header" (click)="toggleSort('expirationDate')">
+              Expires <i class="fa" [class]="getSortIcon('expirationDate')"></i>
+            </th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (policy of pagedPolicies(); track policy.id) {
+            <tr class="clickable-row policy-row" (click)="viewPolicy(policy.id)">
+              <td>
+                <strong class="text-primary">{{ policy.policyNumber }}</strong>
+              </td>
+              <td>{{ policy.holderName }}</td>
+              <td>
+                <i class="fa" [class]="getCoverageIcon(policy.coverageType)"></i>
+                {{ policy.coverageType }}
+              </td>
+              <td>
+                <span class="label" [ngClass]="getStatusClass(policy.status)">
+                  {{ policy.status }}
+                </span>
+              </td>
+              <td>{{ policy.premium | kemperCurrency }}</td>
+              <td>{{ policy.effectiveDate | kemperDate }}</td>
+              <td>{{ policy.expirationDate | kemperDate }}</td>
+              <td>
+                <button class="btn btn-xs btn-primary" (click)="viewPolicy(policy.id, $event)">
+                  <i class="fa fa-eye"></i> View
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!isLoading() && pagedPolicies().length === 0) {
+    <div class="panel panel-default">
+      <div class="panel-body text-center" style="padding: 40px;">
+        <i class="fa fa-search fa-3x text-muted"></i>
+        <h3 class="text-muted">No policies found</h3>
+        <p class="text-muted">Try adjusting your search or filter criteria.</p>
+        <button class="btn btn-primary" (click)="clearFilters()">
+          <i class="fa fa-refresh"></i> Clear Filters
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (totalPages() > 1) {
+    <nav aria-label="Policy pagination">
+      <ul class="pagination pagination-sm pull-right">
+        <li [class.disabled]="currentPage() === 1">
+          <a (click)="goToPage(currentPage() - 1)" style="cursor:pointer;" aria-label="Previous">
+            <span aria-hidden="true">&laquo;</span>
+          </a>
+        </li>
+        @for (page of pageNumbers(); track page) {
+          <li [class.active]="page === currentPage()">
+            <a (click)="goToPage(page)" style="cursor:pointer;">{{ page }}</a>
+          </li>
+        }
+        <li [class.disabled]="currentPage() === totalPages()">
+          <a (click)="goToPage(currentPage() + 1)" style="cursor:pointer;" aria-label="Next">
+            <span aria-hidden="true">&raquo;</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  }
+</div>
