@@ -1,0 +1,118 @@
+<div class="login-page">
+  <mat-card class="login-card" appearance="outlined">
+    <mat-card-header>
+      <div class="login-header">
+        <mat-icon class="brand-icon">shield</mat-icon>
+        <mat-card-title>Kemper Insurance</mat-card-title>
+        <mat-card-subtitle>Agent &amp; Customer Portal</mat-card-subtitle>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (errorMessage()) {
+        <div class="alert alert-danger" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="doLogin()" novalidate>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Address</mat-label>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            placeholder="you@example.com"
+            autocomplete="username"
+            autofocus
+          />
+          <mat-icon matPrefix>email</mat-icon>
+          @if (form.controls.email.hasError('required') && form.controls.email.touched) {
+            <mat-error>Email is required.</mat-error>
+          }
+          @if (form.controls.email.hasError('email') && form.controls.email.touched) {
+            <mat-error>Please enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            type="password"
+            formControlName="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          @if (form.controls.password.hasError('required') && form.controls.password.touched) {
+            <mat-error>Password is required.</mat-error>
+          }
+          @if (form.controls.password.hasError('minlength') && form.controls.password.touched) {
+            <mat-error>Password must be at least 6 characters.</mat-error>
+          }
+        </mat-form-field>
+
+        @if (passwordStrength()) {
+          <div class="password-strength">
+            <div class="strength-bar" [class]="passwordStrength()"></div>
+            <small>
+              Password strength:
+              <span [class]="'strength-label ' + passwordStrength()">
+                {{ passwordStrength() }}
+              </span>
+            </small>
+          </div>
+        }
+
+        <mat-checkbox formControlName="rememberMe" class="remember-me">
+          Remember my email
+        </mat-checkbox>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="login-button full-width"
+          [disabled]="form.invalid || isLoading()"
+        >
+          @if (isLoading()) {
+            <ng-container>
+              <mat-spinner diameter="20" />
+              <span>Signing in...</span>
+            </ng-container>
+          } @else {
+            <ng-container>
+              <mat-icon>login</mat-icon>
+              <span>Sign In</span>
+            </ng-container>
+          }
+        </button>
+      </form>
+
+      <div class="forgot-password">
+        <a routerLink="." (click)="$event.preventDefault()">
+          <small>Forgot your password?</small>
+        </a>
+      </div>
+
+      <hr />
+
+      <div class="demo-logins">
+        <p class="demo-title">Demo quick logins:</p>
+        <div class="demo-buttons">
+          <button mat-stroked-button type="button" (click)="quickLogin('agent')">
+            Agent
+          </button>
+          <button mat-stroked-button type="button" (click)="quickLogin('admin')">
+            Admin
+          </button>
+          <button mat-stroked-button type="button" (click)="quickLogin('customer')">
+            Customer
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

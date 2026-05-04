@@ -1,0 +1,53 @@
+<mat-toolbar color="primary" class="kemper-toolbar">
+  <a routerLink="/dashboard" class="brand">
+    <mat-icon>shield</mat-icon>
+    <span class="brand-text">Kemper Insurance</span>
+  </a>
+
+  @if (isAuthenticated()) {
+    <nav class="primary-nav">
+      <a mat-button routerLink="/dashboard" routerLinkActive="active-link">
+        <mat-icon>dashboard</mat-icon>
+        <span>Dashboard</span>
+      </a>
+      <a mat-button routerLink="/policies" routerLinkActive="active-link">
+        <mat-icon>description</mat-icon>
+        <span>Policies</span>
+      </a>
+      <a mat-button routerLink="/claims" routerLinkActive="active-link">
+        <mat-icon>folder_open</mat-icon>
+        <span>Claims</span>
+      </a>
+    </nav>
+  }
+
+  <span class="spacer"></span>
+
+  @if (isAuthenticated()) {
+    <button mat-button [matMenuTriggerFor]="userMenu" class="user-menu-trigger">
+      <mat-icon>account_circle</mat-icon>
+      <span class="user-name">{{ fullName() }}</span>
+      <mat-icon>arrow_drop_down</mat-icon>
+    </button>
+    <mat-menu #userMenu="matMenu">
+      @if (currentUser()?.agentCode) {
+        <button mat-menu-item disabled>
+          <mat-icon>badge</mat-icon>
+          <span>Agent: {{ currentUser()?.agentCode }}</span>
+        </button>
+      }
+      <button mat-menu-item disabled>
+        <mat-icon>email</mat-icon>
+        <span>{{ currentUser()?.email }}</span>
+      </button>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Sign Out</span>
+      </button>
+    </mat-menu>
+  }
+</mat-toolbar>
+
+<main class="main-content">
+  <router-outlet />
+</main>
