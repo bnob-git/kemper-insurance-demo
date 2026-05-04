@@ -1497,6 +1497,65 @@ export class ALMReporter implements Reporter {
 
 ---
 
+### Migration Tracker
+
+The Selenium → Playwright migration has landed in `test-automation-playwright/`.
+The legacy Java suite at `test-automation/` is preserved for reference;
+new test development should happen in the Playwright project.
+
+| Component | Source (Java) | Target (TypeScript) | Status |
+|---|---|---|---|
+| Project scaffolding | `test-automation/pom.xml`, `testng.xml` | `test-automation-playwright/package.json`, `playwright.config.ts`, `tsconfig.json` | Complete |
+| Environment config | `src/test/resources/config/*.properties` | `.env`, `.env.staging`, `.env.prod`, `.env.example` | Complete |
+| Base page | `BasePage.java` | `src/pages/base.page.ts` | Complete |
+| LoginPage | `LoginPage.java` | `src/pages/login.page.ts` | Complete |
+| DashboardPage | `DashboardPage.java` | `src/pages/dashboard.page.ts` | Complete |
+| PolicyListPage | `PolicyListPage.java` | `src/pages/policy-list.page.ts` | Complete |
+| PolicyDetailPage | `PolicyDetailPage.java` | `src/pages/policy-detail.page.ts` | Complete |
+| ClaimSubmitPage | `ClaimSubmitPage.java` | `src/pages/claim-submit.page.ts` | Complete |
+| ClaimListPage | `ClaimListPage.java` | `src/pages/claim-list.page.ts` | Complete |
+| ClaimDetailPage | `ClaimDetailPage.java` | `src/pages/claim-detail.page.ts` | Complete |
+| NavigationBar | `NavigationBar.java` | `src/components/navigation-bar.ts` | Complete |
+| CommonElements | `CommonElements.java` | `src/components/common-elements.ts` | Complete |
+| Database util | `DatabaseUtils.java` | `src/utils/db.util.ts` | Complete |
+| ALM reporter | `ALMIntegrationUtils.java` | `src/utils/alm.reporter.ts` | Complete |
+| Date util | `DateUtils.java` | `src/utils/date.util.ts` | Complete |
+| Test data factories | `PolicyTestData.java`, `ClaimTestData.java`, `UserTestData.java` | `src/utils/data.util.ts` + `src/models/*.model.ts` | Complete |
+| Auth fixtures | `BaseTest.java` setUp | `src/fixtures/auth.fixture.ts` | Complete |
+| Data fixtures | (new) | `src/fixtures/data.fixture.ts` | Complete |
+| Login smoke tests | `LoginSmokeTest.java` | `src/tests/smoke/login.smoke.spec.ts` | Complete |
+| Dashboard smoke tests | `DashboardSmokeTest.java` | `src/tests/smoke/dashboard.smoke.spec.ts` | Complete |
+| Auth regression tests | `AuthRegressionTest.java` | `src/tests/regression/auth.regression.spec.ts` | Complete |
+| Policy regression tests | `PolicyRegressionTest.java` | `src/tests/regression/policy.regression.spec.ts` | Complete |
+| Claim regression tests | `ClaimRegressionTest.java` | `src/tests/regression/claim.regression.spec.ts` | Complete |
+| Integration tests | `PolicyClaimIntegrationTest.java` | `src/tests/integration/policy-claim.integration.spec.ts` | Complete |
+| Gherkin feature files | `src/test/resources/features/**` (7 files) | `src/features/**` (reused verbatim) | Complete |
+| Login step definitions | `LoginSteps.java` | `src/step-definitions/login.steps.ts` | Complete |
+| Policy step definitions | `PolicySteps.java` | `src/step-definitions/policy.steps.ts` | Complete |
+| Claim step definitions | `ClaimSteps.java` | `src/step-definitions/claim.steps.ts` | Complete |
+| Common step definitions | `CommonSteps.java` | `src/step-definitions/common.steps.ts` | Complete |
+| Cucumber.js config | `cucumber.properties` | `cucumber.config.ts` + Cucumber `World` in `src/step-definitions/world.ts` | Complete |
+| Reports | ExtentReports | Playwright HTML + Allure (configured in `playwright.config.ts`) | Complete |
+| CI/CD | `Jenkinsfile` (Maven) | `.github/workflows/playwright.yml` (sharded) | Complete |
+| npm scripts | n/a | `test`, `test:smoke`, `test:regression`, `test:integration`, `test:db`, `test:bdd`, `test:parallel`, `report`, `typecheck` | Complete |
+
+#### Post-migration validation (per QA_STRATEGY.md §8.3)
+
+| Step | Command | Status |
+|---|---|---|
+| 1. Smoke test | `npm run test:smoke` | Wired (runs in `smoke` GitHub Actions job) |
+| 2. Full regression | `npm run test:regression` | Wired (sharded `regression` matrix job) |
+| 3. DB validation | `npm run test:db` | Wired (`@db-validation` Playwright tag) |
+| 4. ALM sync | `ALMReporter` POSTs runs to `/qcbin/rest/domains/${ALM_DOMAIN}/projects/${ALM_PROJECT}/test-runs` | Wired (dry-run when `ALM_API_TOKEN` is unset) |
+| 5. Allure report | `npm run report` (generates from `reports/allure-results`) | Wired |
+| 6. Parallel execution | `npm run test:parallel` (forces 4 workers) | Wired |
+| 7. CI pipeline validation | GitHub Actions workflow `playwright.yml` | Wired |
+
+The legacy Java framework is **frozen** — only the Playwright suite is the
+source of truth for new tests.
+
+---
+
 # Appendix: Effort Estimation
 
 ### Full Migration Summary

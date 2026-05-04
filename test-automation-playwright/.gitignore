@@ -1,0 +1,25 @@
+node_modules/
+dist/
+reports/
+playwright-report/
+test-results/
+allure-results/
+allure-report/
+
+# Local env overrides containing secrets - never commit these
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
