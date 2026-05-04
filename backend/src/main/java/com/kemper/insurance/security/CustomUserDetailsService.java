@@ -2,7 +2,8 @@ package com.kemper.insurance.security;
 
 import com.kemper.insurance.model.entity.User;
 import com.kemper.insurance.repository.UserRepository;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -33,7 +34,7 @@ import java.util.Collections;
 public class CustomUserDetailsService implements UserDetailsService {
 
     // LEGACY: Log4j 1.x — Migration: SLF4J
-    private static final Logger logger = Logger.getLogger(CustomUserDetailsService.class);
+    private static final Logger logger = LoggerFactory.getLogger(CustomUserDetailsService.class);
 
     // LEGACY: Field injection — Migration: constructor injection
     @Autowired

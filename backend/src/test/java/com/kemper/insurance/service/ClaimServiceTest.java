@@ -9,12 +9,14 @@ import com.kemper.insurance.model.entity.User;
 import com.kemper.insurance.repository.AuditLogRepository;
 import com.kemper.insurance.repository.ClaimRepository;
 import com.kemper.insurance.repository.PolicyRepository;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,9 +29,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -41,7 +44,8 @@ import static org.mockito.Mockito.when;
  *
  * LEGACY: JUnit 4 patterns — see PolicyServiceTest for full migration notes.
  */
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class ClaimServiceTest {
 
     @Mock
@@ -60,8 +64,8 @@ public class ClaimServiceTest {
     private Policy testPolicy;
     private Claim testClaim;
 
-    // LEGACY: @Before
-    @Before
+    // LEGACY: @BeforeEach
+    @BeforeEach
     public void setUp() {
         Authentication auth = mock(Authentication.class);
         when(auth.isAuthenticated()).thenReturn(true);
@@ -150,10 +154,10 @@ public class ClaimServiceTest {
         assertEquals("Sarah Johnson", result.getClaimantName());
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void getClaimById_WhenNotExists_ThrowsException() {
         when(claimRepository.findById(99L)).thenReturn(Optional.empty());
-        claimService.getClaimById(99L);
+        assertThrows(ResourceNotFoundException.class, () -> claimService.getClaimById(99L));
     }
 
     // --------------------------------------------------------
@@ -195,7 +199,7 @@ public class ClaimServiceTest {
         verify(claimRepository, times(1)).save(any(Claim.class));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void createClaim_AgainstCancelledPolicy_ThrowsException() {
         testPolicy.setStatus(Policy.PolicyStatus.CANCELLED);
         when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
@@ -206,10 +210,10 @@ public class ClaimServiceTest {
         request.setDateOfLoss(LocalDate.of(2023, 9, 14));
         request.setDescription("Test claim");
 
-        claimService.createClaim(request); // Should throw
+        assertThrows(IllegalArgumentException.class, () -> claimService.createClaim(request));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void createClaim_DateOfLossBeforeEffectiveDate_ThrowsException() {
         when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
 
@@ -219,7 +223,7 @@ public class ClaimServiceTest {
         request.setDateOfLoss(LocalDate.of(2022, 1, 1));  // Before policy started 2023-07-01
         request.setDescription("Test claim outside coverage period");
 
-        claimService.createClaim(request); // Should throw
+        assertThrows(IllegalArgumentException.class, () -> claimService.createClaim(request));
     }
 
     // --------------------------------------------------------
@@ -243,7 +247,7 @@ public class ClaimServiceTest {
         verify(claimRepository, times(1)).save(any(Claim.class));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void updateClaim_InvalidTransition_OpenToSettled_ThrowsException() {
         testClaim.setStatus(Claim.ClaimStatus.OPEN);
         when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
@@ -251,10 +255,10 @@ public class ClaimServiceTest {
         ClaimDTO updateRequest = new ClaimDTO();
         updateRequest.setStatus(Claim.ClaimStatus.SETTLED); // Invalid: can't jump OPEN -> SETTLED
 
-        claimService.updateClaim(1L, updateRequest); // Should throw
+        assertThrows(IllegalArgumentException.class, () -> claimService.updateClaim(1L, updateRequest));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void updateClaim_InvalidTransition_DeniedToApproved_ThrowsException() {
         testClaim.setStatus(Claim.ClaimStatus.DENIED);
         when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
@@ -262,6 +266,6 @@ public class ClaimServiceTest {
         ClaimDTO updateRequest = new ClaimDTO();
         updateRequest.setStatus(Claim.ClaimStatus.APPROVED); // Can't reverse DENIED -> APPROVED
 
-        claimService.updateClaim(1L, updateRequest); // Should throw
+        assertThrows(IllegalArgumentException.class, () -> claimService.updateClaim(1L, updateRequest));
     }
 }

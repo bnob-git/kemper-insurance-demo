@@ -6,7 +6,8 @@ import com.kemper.insurance.model.entity.Policy;
 import com.kemper.insurance.repository.ClaimRepository;
 import com.kemper.insurance.repository.PolicyRepository;
 import com.kemper.insurance.repository.UserRepository;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -42,7 +43,7 @@ import java.util.Map;
 public class DashboardController {
 
     // LEGACY: Log4j 1.x
-    private static final Logger logger = Logger.getLogger(DashboardController.class);
+    private static final Logger logger = LoggerFactory.getLogger(DashboardController.class);
 
     // LEGACY: Field injection — AND injecting repositories directly into controller
     @Autowired
