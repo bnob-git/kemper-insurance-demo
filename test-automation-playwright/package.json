@@ -1,0 +1,36 @@
+{
+  "name": "kemper-insurance-test-automation-playwright",
+  "version": "1.0.0",
+  "description": "Kemper Insurance portal end-to-end test automation suite (Playwright + TypeScript). Migrated from the legacy Java/Selenium/TestNG/Cucumber framework at test-automation/.",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke --project=chromium",
+    "test:regression": "playwright test --grep @regression",
+    "test:integration": "playwright test --grep @integration",
+    "test:db": "playwright test --grep @db-validation",
+    "test:bdd": "cucumber-js --import 'src/step-definitions/**/*.ts' --import 'src/step-definitions/**/*.steps.ts' src/features",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:parallel": "playwright test --workers=4",
+    "report": "allure generate reports/allure-results -o reports/allure-report --clean && allure open reports/allure-report",
+    "report:html": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "install:browsers": "playwright install chromium firefox webkit"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^11.1.1",
+    "@playwright/test": "^1.48.2",
+    "@types/node": "^22.9.0",
+    "@types/pg": "^8.11.10",
+    "allure-playwright": "^3.0.6",
+    "axios": "^1.7.7",
+    "dotenv": "^16.4.5",
+    "pg": "^8.13.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.3"
+  }
+}
