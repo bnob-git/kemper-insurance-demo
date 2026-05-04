@@ -1,0 +1,455 @@
+<div class="claim-submit-page">
+
+  <div class="page-header">
+    <h1>
+      <i class="fa fa-plus-circle"></i> File a New Claim
+    </h1>
+    <p class="text-muted">Complete the form below to submit an insurance claim.</p>
+  </div>
+
+  @if (submitSuccess() && submittedClaim(); as success) {
+    <div class="claim-success-panel">
+      <div class="panel panel-success">
+        <div class="panel-body text-center" style="padding: 40px;">
+          <i class="fa fa-check-circle fa-5x text-success"></i>
+          <h2>Claim Submitted Successfully!</h2>
+          <p class="lead">
+            Your claim number is:
+            <strong class="text-primary">{{ submittedClaim()!.claimNumber }}</strong>
+          </p>
+          <p class="text-muted">
+            An adjuster will be assigned to your claim within 24-48 business hours. You'll receive
+            a confirmation email at <strong>{{ claimForm.value.contactEmail }}</strong>.
+          </p>
+          <hr />
+          <div class="row" style="max-width: 500px; margin: 0 auto;">
+            <div class="col-xs-6">
+              <strong>Date of Loss:</strong><br />
+              {{ submittedClaim()!.dateOfLoss | kemperDate: 'short' }}
+            </div>
+            <div class="col-xs-6">
+              <strong>Estimated Amount:</strong><br />
+              {{ submittedClaim()!.amount | kemperCurrency }}
+            </div>
+          </div>
+          <hr />
+          <button class="btn btn-primary btn-lg" (click)="goToClaims()">
+            <i class="fa fa-list"></i> View My Claims
+          </button>
+          <button class="btn btn-default btn-lg" (click)="startNewClaim()">
+            <i class="fa fa-plus"></i> File Another Claim
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else {
+
+    <div class="progress claim-progress">
+      <div
+        class="progress-bar progress-bar-primary"
+        role="progressbar"
+        [attr.aria-valuenow]="progressPercent()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [style.width.%]="progressPercent()"
+      >
+        Step {{ currentStep() }} of {{ totalSteps }}
+      </div>
+    </div>
+
+    <div class="row step-indicators">
+      <div class="col-xs-4 text-center">
+        <div
+          class="step-circle"
+          [class.active]="currentStep() >= 1"
+          [class.completed]="currentStep() > 1"
+        >
+          @if (currentStep() <= 1) { <span>1</span> } @else { <i class="fa fa-check"></i> }
+        </div>
+        <p class="small" [class.text-primary]="currentStep() >= 1">Incident Details</p>
+      </div>
+      <div class="col-xs-4 text-center">
+        <div
+          class="step-circle"
+          [class.active]="currentStep() >= 2"
+          [class.completed]="currentStep() > 2"
+        >
+          @if (currentStep() <= 2) { <span>2</span> } @else { <i class="fa fa-check"></i> }
+        </div>
+        <p class="small" [class.text-primary]="currentStep() >= 2">Damage &amp; Estimates</p>
+      </div>
+      <div class="col-xs-4 text-center">
+        <div class="step-circle" [class.active]="currentStep() >= 3">
+          <span>3</span>
+        </div>
+        <p class="small" [class.text-primary]="currentStep() >= 3">Contact &amp; Review</p>
+      </div>
+    </div>
+
+    <form [formGroup]="claimForm" novalidate (ngSubmit)="submitClaim()">
+
+      @if (currentStep() === 1) {
+        <div class="form-step form-step-1" [class.shake-animation]="shakeStep() === 1">
+          <div class="panel panel-default">
+            <div class="panel-heading">
+              <h3 class="panel-title"><i class="fa fa-info-circle"></i> Incident Details</h3>
+            </div>
+            <div class="panel-body">
+              <div class="form-group" [class.has-error]="hasError('policyNumber')">
+                <label for="policyNumber">Select Policy <span class="text-danger">*</span></label>
+                <select id="policyNumber" class="form-control" formControlName="policyNumber">
+                  <option value="">-- Select a policy --</option>
+                  @for (policy of availablePolicies(); track policy.id) {
+                    <option [value]="policy.policyNumber">
+                      {{ policy.policyNumber }} - {{ policy.coverageType }} - {{ policy.description }}
+                    </option>
+                  }
+                </select>
+                @if (errorFor('policyNumber')) {
+                  <p class="help-block text-danger">{{ errorFor('policyNumber') }}</p>
+                }
+                @if (isLoadingPolicies()) {
+                  <p class="help-block">
+                    <i class="fa fa-spinner fa-spin"></i> Loading policies...
+                  </p>
+                }
+              </div>
+
+              @if (claimForm.value.policyType) {
+                <div class="form-group">
+                  <label>Policy Type</label>
+                  <p
+                    class="form-control-static"
+                    id="policyType"
+                    [class.field-highlight]="policyTypeHighlight()"
+                  >
+                    <i
+                      class="fa"
+                      [class.fa-car]="claimForm.value.policyType === 'Auto'"
+                      [class.fa-home]="claimForm.value.policyType === 'Home'"
+                      [class.fa-heart]="claimForm.value.policyType === 'Life'"
+                      [class.fa-building]="claimForm.value.policyType === 'Commercial'"
+                    ></i>
+                    {{ claimForm.value.policyType }}
+                  </p>
+                </div>
+              }
+
+              <div class="form-group">
+                <label for="claimantName">Claimant Name</label>
+                <input
+                  type="text"
+                  id="claimantName"
+                  class="form-control"
+                  formControlName="claimantName"
+                  readonly
+                />
+              </div>
+
+              <div class="form-group" [class.has-error]="hasError('dateOfLoss')">
+                <label for="dateOfLoss">Date of Loss <span class="text-danger">*</span></label>
+                <input
+                  type="date"
+                  id="dateOfLoss"
+                  class="form-control"
+                  formControlName="dateOfLoss"
+                  [attr.max]="today"
+                />
+                @if (errorFor('dateOfLoss')) {
+                  <p class="help-block text-danger">{{ errorFor('dateOfLoss') }}</p>
+                }
+              </div>
+
+              <div class="form-group" [class.has-error]="hasError('description')">
+                <label for="description">
+                  Description of Incident <span class="text-danger">*</span>
+                </label>
+                <textarea
+                  id="description"
+                  class="form-control"
+                  rows="5"
+                  formControlName="description"
+                  placeholder="Please describe what happened in detail. Include the sequence of events, conditions at the time, and any relevant circumstances."
+                  maxlength="2000"
+                ></textarea>
+                <p class="help-block">
+                  <span [class.text-danger]="descriptionCharCount() < 20">
+                    {{ descriptionCharCount() }}/2000 characters
+                  </span>
+                  @if (descriptionCharCount() < 20) {
+                    <span class="text-danger">(minimum 20 required)</span>
+                  }
+                </p>
+                @if (errorFor('description')) {
+                  <p class="help-block text-danger">{{ errorFor('description') }}</p>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="form-navigation text-right">
+            <button type="button" class="btn btn-default" (click)="goToClaims()">
+              <i class="fa fa-times"></i> Cancel
+            </button>
+            <button type="button" class="btn btn-primary" (click)="nextStep()">
+              Next: Damage &amp; Estimates <i class="fa fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (currentStep() === 2) {
+        <div class="form-step form-step-2" [class.shake-animation]="shakeStep() === 2">
+          <div class="panel panel-default">
+            <div class="panel-heading">
+              <h3 class="panel-title">
+                <i class="fa fa-wrench"></i> Damage &amp; Estimate Information
+              </h3>
+            </div>
+            <div class="panel-body">
+              <div class="form-group" [class.has-error]="hasError('location')">
+                <label for="location">Location of Incident <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  id="location"
+                  class="form-control"
+                  formControlName="location"
+                  placeholder="Address or description of location"
+                />
+                @if (errorFor('location')) {
+                  <p class="help-block text-danger">{{ errorFor('location') }}</p>
+                }
+              </div>
+
+              <div class="form-group" [class.has-error]="hasError('estimatedAmount')">
+                <label for="estimatedAmount">
+                  Estimated Damage Amount <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-addon">$</span>
+                  <input
+                    type="number"
+                    id="estimatedAmount"
+                    class="form-control"
+                    formControlName="estimatedAmount"
+                    placeholder="0.00"
+                    min="0"
+                    step="0.01"
+                  />
+                </div>
+                @if (errorFor('estimatedAmount')) {
+                  <p class="help-block text-danger">{{ errorFor('estimatedAmount') }}</p>
+                }
+                <p class="help-block">
+                  Provide your best estimate. A professional assessment will be conducted.
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label>Were any injuries reported?</label>
+                <div class="radio">
+                  <label>
+                    <input type="radio" formControlName="injuriesReported" [value]="true" /> Yes
+                  </label>
+                </div>
+                <div class="radio">
+                  <label>
+                    <input type="radio" formControlName="injuriesReported" [value]="false" /> No
+                  </label>
+                </div>
+                @if (claimForm.value.injuriesReported) {
+                  <div class="alert alert-warning" style="margin-top: 10px;">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    <strong>Important:</strong> If there are injuries, please also contact emergency
+                    services and your agent directly at
+                    {{ currentUser()?.phone || supportPhone }}.
+                  </div>
+                }
+              </div>
+
+              <div class="form-group">
+                <label>Was a police report filed?</label>
+                <div class="radio">
+                  <label>
+                    <input type="radio" formControlName="policeReportFiled" [value]="true" /> Yes
+                  </label>
+                </div>
+                <div class="radio">
+                  <label>
+                    <input type="radio" formControlName="policeReportFiled" [value]="false" /> No
+                  </label>
+                </div>
+              </div>
+
+              @if (claimForm.value.policeReportFiled) {
+                <div class="form-group">
+                  <label for="policeReportNumber">Police Report Number</label>
+                  <input
+                    type="text"
+                    id="policeReportNumber"
+                    class="form-control"
+                    formControlName="policeReportNumber"
+                    placeholder="Enter police report number"
+                  />
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="form-navigation">
+            <button type="button" class="btn btn-default" (click)="prevStep()">
+              <i class="fa fa-arrow-left"></i> Previous
+            </button>
+            <button type="button" class="btn btn-primary pull-right" (click)="nextStep()">
+              Next: Contact &amp; Review <i class="fa fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (currentStep() === 3) {
+        <div class="form-step form-step-3" [class.shake-animation]="shakeStep() === 3">
+          <div class="panel panel-default">
+            <div class="panel-heading">
+              <h3 class="panel-title"><i class="fa fa-phone"></i> Contact Information</h3>
+            </div>
+            <div class="panel-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="contactPhone">Phone Number</label>
+                    <input
+                      type="tel"
+                      id="contactPhone"
+                      class="form-control"
+                      formControlName="contactPhone"
+                      placeholder="(555) 555-0000"
+                    />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="contactEmail">Email Address</label>
+                    <input
+                      type="email"
+                      id="contactEmail"
+                      class="form-control"
+                      formControlName="contactEmail"
+                      placeholder="you@example.com"
+                    />
+                  </div>
+                </div>
+              </div>
+              @if (hasError('contact')) {
+                <div class="form-group has-error">
+                  <p class="help-block text-danger">{{ errorFor('contact') }}</p>
+                </div>
+              }
+
+              <div class="form-group">
+                <label>Preferred Contact Method</label>
+                <div class="radio-inline">
+                  <label>
+                    <input type="radio" formControlName="preferredContact" value="email" /> Email
+                  </label>
+                </div>
+                <div class="radio-inline">
+                  <label>
+                    <input type="radio" formControlName="preferredContact" value="phone" /> Phone
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="additionalNotes">Additional Notes (Optional)</label>
+                <textarea
+                  id="additionalNotes"
+                  class="form-control"
+                  rows="3"
+                  formControlName="additionalNotes"
+                  placeholder="Any additional information you'd like to provide..."
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel panel-info">
+            <div class="panel-heading">
+              <h3 class="panel-title">
+                <i class="fa fa-eye"></i> Claim Summary - Please Review
+              </h3>
+            </div>
+            <div class="panel-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <dl class="dl-horizontal">
+                    <dt>Policy</dt>
+                    <dd>{{ claimForm.value.policyNumber }}</dd>
+                    <dt>Policy Type</dt>
+                    <dd>{{ claimForm.value.policyType }}</dd>
+                    <dt>Claimant</dt>
+                    <dd>{{ claimForm.value.claimantName }}</dd>
+                    <dt>Date of Loss</dt>
+                    <dd>{{ claimForm.value.dateOfLoss | kemperDate: 'long' }}</dd>
+                  </dl>
+                </div>
+                <div class="col-md-6">
+                  <dl class="dl-horizontal">
+                    <dt>Location</dt>
+                    <dd>{{ claimForm.value.location }}</dd>
+                    <dt>Est. Amount</dt>
+                    <dd>{{ claimForm.value.estimatedAmount | kemperCurrency }}</dd>
+                    <dt>Injuries</dt>
+                    <dd>{{ claimForm.value.injuriesReported ? 'Yes' : 'No' }}</dd>
+                    <dt>Police Report</dt>
+                    <dd>
+                      {{
+                        claimForm.value.policeReportFiled
+                          ? 'Yes - #' + (claimForm.value.policeReportNumber || '')
+                          : 'No'
+                      }}
+                    </dd>
+                  </dl>
+                </div>
+              </div>
+              @if (claimForm.value.description) {
+                <div class="row">
+                  <div class="col-md-12">
+                    <strong>Description:</strong>
+                    <p class="well well-sm">{{ claimForm.value.description }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="alert alert-info">
+            <i class="fa fa-info-circle"></i>
+            By submitting this claim, you certify that the information provided is accurate and
+            complete to the best of your knowledge. False claims may result in denial of coverage
+            and legal action.
+          </div>
+
+          <div class="form-navigation">
+            <button type="button" class="btn btn-default" (click)="prevStep()">
+              <i class="fa fa-arrow-left"></i> Previous
+            </button>
+            <button
+              type="submit"
+              id="submit-claim-btn"
+              class="btn btn-success btn-lg pull-right"
+              [disabled]="isSubmitting()"
+            >
+              @if (isSubmitting()) {
+                <i class="fa fa-spinner fa-spin"></i> Submitting...
+              } @else {
+                <i class="fa fa-paper-plane"></i> Submit Claim
+              }
+            </button>
+          </div>
+        </div>
+      }
+
+    </form>
+  }
+</div>

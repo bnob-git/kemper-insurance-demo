@@ -1,0 +1,20 @@
+/*
+ * Global styles for Kemper Insurance Portal (Angular 17+ migration).
+ *
+ * Bootstrap 3.x and Font Awesome 4.x are pulled in via npm to preserve the
+ * exact look and feel of the legacy AngularJS app.  Brand variables and the
+ * legacy custom stylesheet are imported below so that all original class
+ * names continue to work in the new Angular templates.
+ */
+
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap/dist/css/bootstrap-theme.min.css";
+@import "font-awesome/css/font-awesome.min.css";
+
+@import "./styles/variables";
+@import "./styles/legacy";
+
+/* Hide app while it is bootstrapping (replaces the legacy ng-cloak strategy). */
+app-root:empty {
+  display: none;
+}

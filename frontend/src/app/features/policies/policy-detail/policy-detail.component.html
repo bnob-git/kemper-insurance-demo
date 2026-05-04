@@ -1,0 +1,274 @@
+<div class="policy-detail-page">
+
+  @if (isLoading()) {
+    <app-loading-spinner />
+  }
+
+  @if (policyNotFound() && !isLoading()) {
+    <div class="text-center" style="padding: 60px 0;">
+      <i class="fa fa-exclamation-triangle fa-4x text-warning"></i>
+      <h2>Policy Not Found</h2>
+      <p class="text-muted">The policy you're looking for doesn't exist or has been removed.</p>
+      <button class="btn btn-primary" (click)="goBack()">
+        <i class="fa fa-arrow-left"></i> Back to Policies
+      </button>
+    </div>
+  }
+
+  @if (policy(); as p) {
+    @if (!isLoading()) {
+      <ol class="breadcrumb">
+        <li><a [routerLink]="['/dashboard']"><i class="fa fa-dashboard"></i> Dashboard</a></li>
+        <li><a [routerLink]="['/policies']"><i class="fa fa-file-text-o"></i> Policies</a></li>
+        <li class="active">{{ p.policyNumber }}</li>
+      </ol>
+
+      <div class="page-header policy-detail-header">
+        <div class="row">
+          <div class="col-md-8">
+            <h1>
+              <i class="fa" [class]="getCoverageIcon(p.coverageType)"></i>
+              {{ p.policyNumber }}
+              <span
+                class="label"
+                [ngClass]="getStatusClass(p.status)"
+                style="font-size: 14px; vertical-align: middle;"
+              >
+                {{ p.status }}
+              </span>
+            </h1>
+            <p class="lead text-muted">{{ p.description }}</p>
+          </div>
+          <div class="col-md-4 text-right" style="padding-top: 20px;">
+            <button class="btn btn-default" (click)="goBack()">
+              <i class="fa fa-arrow-left"></i> Back
+            </button>
+            <button class="btn btn-default" (click)="printPolicy()">
+              <i class="fa fa-print"></i> Print
+            </button>
+            @if (p.status === 'Active') {
+              <button class="btn btn-primary" (click)="fileClaim()">
+                <i class="fa fa-plus"></i> File Claim
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (isExpiringSoon()) {
+        <div class="alert alert-warning">
+          <i class="fa fa-exclamation-triangle"></i>
+          <strong>Expiring Soon!</strong> This policy expires in
+          <strong>{{ daysUntilExpiry() }}</strong> days. Please contact your agent about renewal.
+        </div>
+      }
+
+      <ul class="nav nav-tabs" role="tablist">
+        <li [class.active]="activeTab() === 'details'">
+          <a (click)="setActiveTab('details')" style="cursor:pointer;">
+            <i class="fa fa-info-circle"></i> Details
+          </a>
+        </li>
+        <li [class.active]="activeTab() === 'coverage'">
+          <a (click)="setActiveTab('coverage')" style="cursor:pointer;">
+            <i class="fa fa-shield"></i> Coverage
+          </a>
+        </li>
+        <li [class.active]="activeTab() === 'claims'">
+          <a (click)="setActiveTab('claims')" style="cursor:pointer;">
+            <i class="fa fa-folder-open-o"></i> Related Claims
+            @if (relatedClaims().length) {
+              <span class="badge">{{ relatedClaims().length }}</span>
+            }
+          </a>
+        </li>
+      </ul>
+
+      <div class="tab-content" style="padding-top: 20px;">
+
+        @if (activeTab() === 'details') {
+          <div class="tab-pane in active">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="panel panel-default">
+                  <div class="panel-heading">
+                    <h3 class="panel-title"><i class="fa fa-user"></i> Policyholder Information</h3>
+                  </div>
+                  <div class="panel-body">
+                    <dl class="dl-horizontal">
+                      <dt>Name</dt>
+                      <dd>{{ p.holderName }}</dd>
+                      <dt>Email</dt>
+                      <dd><a [attr.href]="'mailto:' + p.holderEmail">{{ p.holderEmail }}</a></dd>
+                      <dt>Agent Code</dt>
+                      <dd>{{ p.agentCode }}</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="panel panel-default">
+                  <div class="panel-heading">
+                    <h3 class="panel-title"><i class="fa fa-calendar"></i> Policy Dates</h3>
+                  </div>
+                  <div class="panel-body">
+                    <dl class="dl-horizontal">
+                      <dt>Effective Date</dt>
+                      <dd>{{ p.effectiveDate | kemperDate: 'long' }}</dd>
+                      <dt>Expiration Date</dt>
+                      <dd>{{ p.expirationDate | kemperDate: 'long' }}</dd>
+                      <dt>Created</dt>
+                      <dd>{{ p.createdDate | kemperDate: 'long' }}</dd>
+                      <dt>Payment Freq.</dt>
+                      <dd>{{ p.paymentFrequency }}</dd>
+                      <dt>Last Payment</dt>
+                      <dd>{{ (p.lastPaymentDate | kemperDate: 'short') || 'N/A' }}</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            @if (p.propertyAddress) {
+              <div class="panel panel-default">
+                <div class="panel-heading">
+                  <h3 class="panel-title"><i class="fa fa-map-marker"></i> Property Information</h3>
+                </div>
+                <div class="panel-body">
+                  <dl class="dl-horizontal">
+                    <dt>Property Address</dt>
+                    <dd>{{ p.propertyAddress }}</dd>
+                  </dl>
+                </div>
+              </div>
+            }
+
+            @if (p.vehicleVin) {
+              <div class="panel panel-default">
+                <div class="panel-heading">
+                  <h3 class="panel-title"><i class="fa fa-car"></i> Vehicle Information</h3>
+                </div>
+                <div class="panel-body">
+                  <dl class="dl-horizontal">
+                    <dt>VIN</dt>
+                    <dd><code>{{ p.vehicleVin }}</code></dd>
+                  </dl>
+                </div>
+              </div>
+            }
+
+            @if (p.beneficiary) {
+              <div class="panel panel-default">
+                <div class="panel-heading">
+                  <h3 class="panel-title"><i class="fa fa-heart"></i> Beneficiary Information</h3>
+                </div>
+                <div class="panel-body">
+                  <dl class="dl-horizontal">
+                    <dt>Primary Beneficiary</dt>
+                    <dd>{{ p.beneficiary }}</dd>
+                  </dl>
+                </div>
+              </div>
+            }
+
+            @if (p.notes) {
+              <div class="panel panel-default">
+                <div class="panel-heading">
+                  <h3 class="panel-title"><i class="fa fa-sticky-note-o"></i> Notes</h3>
+                </div>
+                <div class="panel-body">
+                  <p>{{ p.notes }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (activeTab() === 'coverage') {
+          <div class="tab-pane in active">
+            <div class="row">
+              <div class="col-md-4">
+                <div class="panel panel-primary">
+                  <div class="panel-heading">
+                    <h3 class="panel-title">Annual Premium</h3>
+                  </div>
+                  <div class="panel-body text-center">
+                    <h2 class="text-primary">{{ p.premium | kemperCurrency }}</h2>
+                    <p class="text-muted">per year</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="panel panel-info">
+                  <div class="panel-heading">
+                    <h3 class="panel-title">Coverage Limit</h3>
+                  </div>
+                  <div class="panel-body text-center">
+                    <h2 class="text-info">{{ p.coverageLimit | kemperCurrency }}</h2>
+                    <p class="text-muted">maximum coverage</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="panel panel-warning">
+                  <div class="panel-heading">
+                    <h3 class="panel-title">Deductible</h3>
+                  </div>
+                  <div class="panel-body text-center">
+                    <h2 class="text-warning">{{ p.deductible | kemperCurrency }}</h2>
+                    <p class="text-muted">per claim</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (activeTab() === 'claims') {
+          <div class="tab-pane in active">
+            @if (relatedClaims().length === 0) {
+              <div class="text-center" style="padding: 40px;">
+                <i class="fa fa-folder-open-o fa-3x text-muted"></i>
+                <h3 class="text-muted">No Claims</h3>
+                <p class="text-muted">There are no claims associated with this policy.</p>
+                @if (p.status === 'Active') {
+                  <button class="btn btn-primary" (click)="fileClaim()">
+                    <i class="fa fa-plus"></i> File a Claim
+                  </button>
+                }
+              </div>
+            } @else {
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Claim #</th>
+                    <th>Date of Loss</th>
+                    <th>Status</th>
+                    <th>Amount</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (claim of relatedClaims(); track claim.id) {
+                    <tr>
+                      <td><strong>{{ claim.claimNumber }}</strong></td>
+                      <td>{{ claim.dateOfLoss | kemperDate: 'short' }}</td>
+                      <td>
+                        <span class="label" [ngClass]="getStatusClass(claim.status)">
+                          {{ getClaimStatusDisplayName(claim.status) }}
+                        </span>
+                      </td>
+                      <td>{{ claim.amount | kemperCurrency }}</td>
+                      <td>{{ claim.description }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </div>
+        }
+
+      </div>
+    }
+  }
+</div>
