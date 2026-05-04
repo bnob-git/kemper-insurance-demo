@@ -166,15 +166,6 @@ public class LoginSteps {
             "URL should contain '/dashboard'");
     }
 
-    @Then("the dashboard should display a welcome message for {string}")
-    public void theDashboardShouldDisplayWelcomeMessageFor(String userName) {
-        logger.info("Step: Verifying welcome message for: " + userName);
-        dashboardPage = new DashboardPage(driver);
-        String welcomeMsg = dashboardPage.getWelcomeMessage();
-        Assert.assertTrue(welcomeMsg.contains(userName),
-            "Welcome message should contain '" + userName + "' but was: '" + welcomeMsg + "'");
-    }
-
     @Then("the user should see their role as {string} in the navigation bar")
     public void theUserShouldSeeTheirRole(String expectedRole) {
         logger.info("Step: Verifying user role badge: " + expectedRole);

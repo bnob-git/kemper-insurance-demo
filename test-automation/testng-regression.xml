@@ -50,6 +50,43 @@
         </classes>
     </test>
 
+    <test name="Regression - Dashboard" parallel="methods" thread-count="2">
+        <groups>
+            <run>
+                <include name="regression"/>
+                <include name="dashboard"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.kemper.insurance.automation.tests.regression.DashboardRegressionTest"/>
+        </classes>
+    </test>
+
+    <test name="Regression - Session Management" parallel="methods" thread-count="2">
+        <groups>
+            <run>
+                <include name="regression"/>
+                <include name="auth"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.kemper.insurance.automation.tests.regression.SessionManagementTest"/>
+        </classes>
+    </test>
+
+    <test name="Regression - Claim Validation" parallel="methods" thread-count="2">
+        <groups>
+            <run>
+                <include name="regression"/>
+                <include name="claim"/>
+                <include name="validation"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.kemper.insurance.automation.tests.regression.ClaimValidationRegressionTest"/>
+        </classes>
+    </test>
+
     <test name="Integration - Policy and Claims" parallel="none">
         <groups>
             <run>

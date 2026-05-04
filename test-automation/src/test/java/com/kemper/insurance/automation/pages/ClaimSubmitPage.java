@@ -526,4 +526,73 @@ public class ClaimSubmitPage extends BasePage {
     public boolean isRequiredFieldErrorDisplayed() {
         return isElementVisible(requiredFieldError);
     }
+
+    /**
+     * Returns true if the form-level validation summary is currently displayed.
+     */
+    public boolean isFormValidationSummaryDisplayed() {
+        return isElementVisible(formValidationSummary);
+    }
+
+    // ---------------------------------------------------------------
+    // Wizard navigation helpers
+    // ---------------------------------------------------------------
+
+    /**
+     * Returns true if the Step 1 "Next" button is visible (i.e. the wizard
+     * is still on Step 1).
+     */
+    public boolean isStep1NextButtonDisplayed() {
+        return isElementVisible(step1NextButton);
+    }
+
+    /**
+     * Returns true if the Step 2 "Next" button is visible (i.e. the wizard
+     * is on Step 2).
+     */
+    public boolean isStep2NextButtonDisplayed() {
+        return isElementVisible(step2NextButton);
+    }
+
+    /**
+     * Attempts to click a step indicator directly (1-4).
+     * Used to verify that the wizard enforces sequential navigation.
+     */
+    public ClaimSubmitPage clickStepIndicator(int stepNumber) {
+        logger.info("Attempting to click step indicator: " + stepNumber);
+        switch (stepNumber) {
+            case 1: clickElement(step1Indicator); break;
+            case 2: clickElement(step2Indicator); break;
+            case 3: clickElement(step3Indicator); break;
+            case 4: clickElement(step4Indicator); break;
+            default:
+                throw new IllegalArgumentException("Invalid step number: " + stepNumber);
+        }
+        return this;
+    }
+
+    // ---------------------------------------------------------------
+    // Validation-specific helpers
+    // ---------------------------------------------------------------
+
+    /**
+     * Checks the "Police Report Filed" checkbox without entering a report
+     * number. Used to test the BR-003 rule that requires the report number
+     * when the checkbox is checked.
+     */
+    public ClaimSubmitPage checkPoliceReportFiledOnly() {
+        logger.info("Checking 'Police Report Filed' checkbox (without report number)");
+        checkCheckbox(policeReportFiledCheckbox);
+        return this;
+    }
+
+    /**
+     * Sends a file path to the document upload input without selecting a
+     * type or description, used for negative tests of unsupported formats.
+     */
+    public ClaimSubmitPage attemptDocumentUpload(String absoluteFilePath) {
+        logger.info("Attempting document upload (negative test): " + absoluteFilePath);
+        documentUploadInput.sendKeys(absoluteFilePath);
+        return this;
+    }
 }

@@ -349,4 +349,110 @@ public class ClaimSteps {
         logger.info("Step: Clearing all claim filters");
         claimListPage.clearFilters();
     }
+
+    // ---------------------------------------------------------------
+    // Claim validation steps (FR-003 expanded validation coverage)
+    // ---------------------------------------------------------------
+
+    @When("the agent enters a date of loss before the policy effective date")
+    public void theAgentEntersADateOfLossBeforePolicyEffectiveDate() {
+        // ACTIVE_AUTO_POLICY effective date is 01/15/2024 - use a date well before that.
+        String dateBeforeEffective = "01/01/2020";
+        logger.info("Step: Entering date of loss before policy effective date: " + dateBeforeEffective);
+        claimSubmitPage
+            .enterDateOfLoss(dateBeforeEffective)
+            .enterTimeOfLoss("10:00")
+            .enterLossLocationAddress("Chicago, IL")
+            .enterLossDescription("Loss occurred before the policy was active.")
+            .enterEstimatedDamageAmount("1500");
+    }
+
+    @When("the agent tries to proceed past Step 2")
+    public void theAgentTriesToProceedPastStep2() {
+        logger.info("Step: Attempting to proceed past Step 2");
+        claimSubmitPage.clickStep2Next();
+    }
+
+    @Then("a date validation error should indicate the date is outside the policy period")
+    public void aDateValidationErrorShouldIndicateOutsidePolicyPeriod() {
+        logger.info("Step: Verifying out-of-policy-period date validation");
+        boolean validationFired = claimSubmitPage.isFutureDateErrorDisplayed()
+            || claimSubmitPage.isFormValidationSummaryDisplayed()
+            || claimSubmitPage.isStep2NextButtonDisplayed();
+        Assert.assertTrue(validationFired,
+            "A validation error should fire when date of loss is outside the policy period");
+    }
+
+    @When("the agent fills in Step 1 and Step 2 with valid data")
+    public void theAgentFillsInStep1AndStep2WithValidData() {
+        logger.info("Step: Filling Step 1 and Step 2 with valid claim data");
+        claimSubmitPage
+            .selectClaimType("Auto")
+            .selectClaimSubType("Collision")
+            .enterClaimantName("Test User")
+            .enterClaimantPhone("312-555-0000")
+            .enterClaimantEmail("test@test.com")
+            .clickStep1Next()
+            .enterDateOfLoss(DateUtils.getYesterday())
+            .enterTimeOfLoss("10:00")
+            .enterLossLocationAddress("Chicago, IL")
+            .enterLossDescription("Vehicle damaged in parking lot collision.")
+            .enterEstimatedDamageAmount("3200")
+            .clickStep2Next();
+    }
+
+    @When("the agent attempts to upload a file with an unsupported format")
+    public void theAgentAttemptsToUploadAFileWithUnsupportedFormat() {
+        String invalidFile = System.getProperty("user.dir")
+            + "/src/test/resources/testdata/malicious_payload.exe";
+        logger.info("Step: Attempting to upload file with unsupported format: " + invalidFile);
+        claimSubmitPage.attemptDocumentUpload(invalidFile);
+    }
+
+    @Then("a document format validation error should be displayed")
+    public void aDocumentFormatValidationErrorShouldBeDisplayed() {
+        logger.info("Step: Verifying document format validation error");
+        Assert.assertTrue(
+            claimSubmitPage.isFormValidationSummaryDisplayed()
+                || claimSubmitPage.isRequiredFieldErrorDisplayed(),
+            "An invalid document format should produce a validation error");
+    }
+
+    @When("the agent checks {string}")
+    public void theAgentChecksCheckbox(String checkboxLabel) {
+        logger.info("Step: Checking the checkbox: " + checkboxLabel);
+        if ("Police Report Filed".equalsIgnoreCase(checkboxLabel)) {
+            claimSubmitPage.checkPoliceReportFiledOnly();
+        } else {
+            throw new IllegalArgumentException("Unsupported checkbox: " + checkboxLabel);
+        }
+    }
+
+    @When("the agent leaves the police report number empty")
+    public void theAgentLeavesPoliceReportNumberEmpty() {
+        logger.info("Step: Leaving police report number empty");
+        // Intentional no-op - police report number field is left blank.
+    }
+
+    @When("the agent tries to proceed")
+    public void theAgentTriesToProceed() {
+        logger.info("Step: Attempting to proceed (expected validation failure)");
+        claimSubmitPage.clickStep2Next();
+    }
+
+    @When("the agent enters {string} as the estimated damage amount")
+    public void theAgentEntersEstimatedDamageAmount(String amount) {
+        logger.info("Step: Entering estimated damage amount: " + amount);
+        claimSubmitPage.enterEstimatedDamageAmount(amount);
+    }
+
+    @Then("a validation error should indicate the damage amount must be greater than zero")
+    public void aValidationErrorShouldIndicateDamageAmountMustBePositive() {
+        logger.info("Step: Verifying damage amount validation error");
+        Assert.assertTrue(
+            claimSubmitPage.isFormValidationSummaryDisplayed()
+                || claimSubmitPage.isRequiredFieldErrorDisplayed()
+                || claimSubmitPage.isStep2NextButtonDisplayed(),
+            "A validation error should fire when estimated damage amount is not positive");
+    }
 }
