@@ -10,7 +10,8 @@ import com.kemper.insurance.repository.PolicyRepository;
 import com.kemper.insurance.repository.UserRepository;
 import com.kemper.insurance.util.Constants;
 import com.kemper.insurance.util.ValidationUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -42,7 +43,7 @@ import java.util.stream.Collectors;
 public class PolicyService {
 
     // LEGACY: Log4j 1.x — Migration: SLF4J
-    private static final Logger logger = Logger.getLogger(PolicyService.class);
+    private static final Logger logger = LoggerFactory.getLogger(PolicyService.class);
 
     // LEGACY: Field injection — Migration: constructor injection with final fields
     @Autowired

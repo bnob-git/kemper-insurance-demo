@@ -8,13 +8,15 @@ import com.kemper.insurance.model.entity.User;
 import com.kemper.insurance.repository.AuditLogRepository;
 import com.kemper.insurance.repository.PolicyRepository;
 import com.kemper.insurance.repository.UserRepository;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,9 +29,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -43,7 +46,7 @@ import static org.mockito.Mockito.when;
  * LEGACY: JUnit 4 (@RunWith, @Before, @Test, org.junit.Assert.*).
  *
  * Migration to JUnit 5:
- *   - @RunWith(MockitoJUnitRunner.class)    → @ExtendWith(MockitoExtension.class)
+ *   - @ExtendWith(MockitoExtension.class)    → @ExtendWith(MockitoExtension.class)
  *   - @Before                              → @BeforeEach
  *   - @Test (org.junit.Test)               → @Test (org.junit.jupiter.api.Test)
  *   - org.junit.Assert.assertEquals()      → org.junit.jupiter.api.Assertions.assertEquals()
@@ -58,7 +61,8 @@ import static org.mockito.Mockito.when;
  * all stubs. Migration: JUnit 5 + @ExtendWith(MockitoExtension.class) with
  * per-test setup is cleaner and avoids this issue.
  */
-@RunWith(MockitoJUnitRunner.Silent.class)
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class PolicyServiceTest {
 
     @Mock
@@ -78,7 +82,7 @@ public class PolicyServiceTest {
     private PolicyDTO testPolicyDTO;
 
     // LEGACY: @Before (JUnit 4) — Migration: @BeforeEach (JUnit 5)
-    @Before
+    @BeforeEach
     public void setUp() {
         // Set up a mock SecurityContext (avoids NPE in getCurrentUserEmail())
         Authentication auth = mock(Authentication.class);
@@ -161,13 +165,11 @@ public class PolicyServiceTest {
         assertEquals("Sarah Johnson", result.getPolicyHolderName());
     }
 
-    // LEGACY: expected = X.class parameter on @Test
-    // Migration: assertThrows(ResourceNotFoundException.class, () -> policyService.getPolicyById(99L))
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void getPolicyById_WhenNotExists_ThrowsResourceNotFoundException() {
         when(policyRepository.findById(99L)).thenReturn(Optional.empty());
 
-        policyService.getPolicyById(99L); // Should throw
+        assertThrows(ResourceNotFoundException.class, () -> policyService.getPolicyById(99L));
     }
 
     // --------------------------------------------------------
@@ -214,7 +216,7 @@ public class PolicyServiceTest {
         verify(auditLogRepository, times(1)).save(any(AuditLog.class));
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void createPolicy_WhenPolicyHolderNotFound_ThrowsException() {
         PolicyDTO dto = new PolicyDTO();
         dto.setPolicyHolderId(999L);
@@ -226,10 +228,10 @@ public class PolicyServiceTest {
 
         when(userRepository.findById(999L)).thenReturn(Optional.empty());
 
-        policyService.createPolicy(dto); // Should throw
+        assertThrows(ResourceNotFoundException.class, () -> policyService.createPolicy(dto));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void createPolicy_WhenEffectiveDateAfterExpiration_ThrowsException() {
         PolicyDTO dto = new PolicyDTO();
         dto.setPolicyHolderId(3L);
@@ -241,7 +243,7 @@ public class PolicyServiceTest {
 
         when(userRepository.findById(3L)).thenReturn(Optional.of(testUser));
 
-        policyService.createPolicy(dto); // Should throw
+        assertThrows(IllegalArgumentException.class, () -> policyService.createPolicy(dto));
     }
 
     // --------------------------------------------------------
@@ -267,13 +269,14 @@ public class PolicyServiceTest {
         List<AuditLog> savedLogs = auditCaptor.getAllValues();
         boolean hasStatusChange = savedLogs.stream()
             .anyMatch(log -> "STATUS_CHANGE".equals(log.getAction()));
-        assertTrue("Expected STATUS_CHANGE audit entry", hasStatusChange);
+        assertTrue(hasStatusChange, "Expected STATUS_CHANGE audit entry");
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void updatePolicy_WhenNotExists_ThrowsException() {
         when(policyRepository.findById(99L)).thenReturn(Optional.empty());
-        policyService.updatePolicy(99L, new PolicyDTO());
+        PolicyDTO dto = new PolicyDTO();
+        assertThrows(ResourceNotFoundException.class, () -> policyService.updatePolicy(99L, dto));
     }
 
     // --------------------------------------------------------

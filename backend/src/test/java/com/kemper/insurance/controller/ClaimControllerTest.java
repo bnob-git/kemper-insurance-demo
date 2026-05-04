@@ -6,12 +6,14 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.kemper.insurance.model.dto.ClaimDTO;
 import com.kemper.insurance.model.entity.Claim;
 import com.kemper.insurance.service.ClaimService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -42,7 +44,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * LEGACY: JUnit 4 patterns.
  * Migration: JUnit 5 — see PolicyControllerTest for full migration notes.
  */
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class ClaimControllerTest {
 
     @Mock
@@ -56,7 +59,7 @@ public class ClaimControllerTest {
     private ClaimDTO testClaimDTO;
 
     // LEGACY: @Before → @BeforeEach (JUnit 5)
-    @Before
+    @BeforeEach
     public void setUp() {
         // Register bean validator so @Valid on @RequestBody triggers validation in standalone MockMvc.
         // LEGACY: In a full @SpringBootTest or @WebMvcTest this is automatic.

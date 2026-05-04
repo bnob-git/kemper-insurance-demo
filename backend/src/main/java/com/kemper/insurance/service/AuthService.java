@@ -8,7 +8,8 @@ import com.kemper.insurance.repository.AuditLogRepository;
 import com.kemper.insurance.repository.UserRepository;
 import com.kemper.insurance.security.JwtTokenProvider;
 import com.kemper.insurance.util.Constants;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -38,7 +39,7 @@ import java.util.Map;
 public class AuthService {
 
     // LEGACY: Log4j 1.x — Migration: SLF4J
-    private static final Logger logger = Logger.getLogger(AuthService.class);
+    private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
 
     // LEGACY: Field injection — Migration: constructor injection
     @Autowired

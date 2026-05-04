@@ -8,12 +8,14 @@ import com.kemper.insurance.model.dto.PolicyDTO;
 import com.kemper.insurance.model.entity.Policy;
 import com.kemper.insurance.service.ClaimService;
 import com.kemper.insurance.service.PolicyService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -45,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * LEGACY: JUnit 4 (@RunWith, @Before, @Test).
  *
  * Migration to JUnit 5 (Spring Boot 3.x):
- *   - @RunWith(MockitoJUnitRunner.class) → @ExtendWith(MockitoExtension.class)
+ *   - @ExtendWith(MockitoExtension.class) → @ExtendWith(MockitoExtension.class)
  *   - @Before                            → @BeforeEach
  *   - @Test (org.junit.Test)             → @Test (org.junit.jupiter.api.Test)
  *   - Remove junit 4 from pom.xml; spring-boot-starter-test includes JUnit 5
@@ -59,7 +61,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Migration: @WebMvcTest includes full security context (can be disabled with
  * @AutoConfigureMockMvc(addFilters = false) or configured with @WithMockUser).
  */
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class PolicyControllerTest {
 
     // LEGACY: @Mock + @InjectMocks pattern (still valid but see Boot migration note above)
@@ -79,7 +82,7 @@ public class PolicyControllerTest {
     private PolicyDTO testPolicyDTO;
 
     // LEGACY: @Before (JUnit 4) → @BeforeEach (JUnit 5)
-    @Before
+    @BeforeEach
     public void setUp() {
         // LEGACY: Manual MockMvc standalone setup — no Spring context loaded
         mockMvc = MockMvcBuilders.standaloneSetup(policyController).build();
