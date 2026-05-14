@@ -1,0 +1,158 @@
+<div class="policy-list-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1><mat-icon>description</mat-icon> My Policies</h1>
+        <p class="subtitle">Manage and view all insurance policies.</p>
+      </div>
+      <button mat-stroked-button (click)="exportToCsv()">
+        <mat-icon>download</mat-icon> Export CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <mat-form-field appearance="outline" class="filter-field search-field">
+          <mat-label>Search</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            placeholder="Search by policy #, name, or description..."
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event); pageIndex.set(0)"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Coverage Type</mat-label>
+          <mat-select
+            [ngModel]="coverageTypeFilter()"
+            (ngModelChange)="coverageTypeFilter.set($event); pageIndex.set(0)"
+          >
+            <mat-option value="">All Types</mat-option>
+            @for (type of policyTypes; track type) {
+              <mat-option [value]="type">{{ type }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Status</mat-label>
+          <mat-select
+            [ngModel]="statusFilter()"
+            (ngModelChange)="statusFilter.set($event); pageIndex.set(0)"
+          >
+            <mat-option value="">All Statuses</mat-option>
+            @for (status of policyStatuses; track status) {
+              <mat-option [value]="status">{{ status }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-stroked-button (click)="clearFilters()">
+          <mat-icon>clear</mat-icon> Clear
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (isLoading()) {
+    <app-loading-spinner></app-loading-spinner>
+  }
+
+  @if (!isLoading()) {
+    <p class="results-count">
+      Showing {{ paginatedPolicies().length }} of {{ totalItems() }} policies
+      @if (searchQuery() || coverageTypeFilter() || statusFilter()) {
+        <span>(filtered)</span>
+      }
+    </p>
+
+    @if (paginatedPolicies().length > 0) {
+      <mat-card>
+        <table
+          mat-table
+          [dataSource]="paginatedPolicies()"
+          matSort
+          (matSortChange)="onSortChange($event)"
+          class="full-width"
+        >
+          <ng-container matColumnDef="policyNumber">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Policy #</th>
+            <td mat-cell *matCellDef="let p">
+              <a class="link" (click)="viewPolicy(p.id)">{{ p.policyNumber }}</a>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="holderName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Policyholder</th>
+            <td mat-cell *matCellDef="let p">{{ p.holderName }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="coverageType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+            <td mat-cell *matCellDef="let p">
+              <mat-icon class="type-icon">{{ getCoverageIcon(p.coverageType) }}</mat-icon>
+              {{ p.coverageType }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let p">
+              <span class="status-chip" [class]="getStatusClass(p.status)">{{ p.status }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="premium">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Premium</th>
+            <td mat-cell *matCellDef="let p">{{ p.premium | currency }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="effectiveDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Effective</th>
+            <td mat-cell *matCellDef="let p">{{ p.effectiveDate | date:'mediumDate' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="expirationDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Expiration</th>
+            <td mat-cell *matCellDef="let p">{{ p.expirationDate | date:'mediumDate' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let p">
+              <button mat-icon-button (click)="viewPolicy(p.id)" matTooltip="View Details">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns" class="clickable-row"></tr>
+        </table>
+
+        <mat-paginator
+          [length]="totalItems()"
+          [pageSize]="pageSize()"
+          [pageIndex]="pageIndex()"
+          [pageSizeOptions]="[5, 10, 25]"
+          (page)="onPageChange($event)"
+          showFirstLastButtons
+        ></mat-paginator>
+      </mat-card>
+    } @else {
+      <mat-card class="empty-state">
+        <mat-card-content>
+          <mat-icon>search_off</mat-icon>
+          <h3>No policies found</h3>
+          <p>Try adjusting your filters.</p>
+        </mat-card-content>
+      </mat-card>
+    }
+  }
+</div>

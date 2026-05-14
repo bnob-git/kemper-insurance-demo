@@ -1,0 +1,37 @@
+<footer class="kemper-footer">
+  <div class="footer-content">
+    <div class="footer-section">
+      <h4><mat-icon>shield</mat-icon> Kemper Insurance</h4>
+      <p>
+        Protecting what matters most since 1912. Your trusted insurance partner
+        for auto, home, life, and commercial coverage.
+      </p>
+    </div>
+
+    <div class="footer-section">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a routerLink="/dashboard">Dashboard</a></li>
+        <li><a routerLink="/policies">My Policies</a></li>
+        <li><a routerLink="/claims">My Claims</a></li>
+        <li><a routerLink="/claims/new">File a Claim</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-section">
+      <h4>Contact Support</h4>
+      <ul>
+        <li><mat-icon>phone</mat-icon> {{ supportPhone }}</li>
+        <li><mat-icon>email</mat-icon> {{ supportEmail }}</li>
+        <li><mat-icon>schedule</mat-icon> Mon-Fri 8AM - 8PM EST</li>
+      </ul>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div class="footer-bottom">
+    <span>&copy; {{ currentYear }} Kemper Insurance. All rights reserved.</span>
+    <span>Agent Portal v{{ appVersion }}</span>
+  </div>
+</footer>
