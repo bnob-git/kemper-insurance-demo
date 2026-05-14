@@ -305,4 +305,103 @@ public class PolicyServiceTest {
         verify(policyRepository, never()).delete(any(Policy.class));
         verify(policyRepository, never()).deleteById(any());
     }
+
+    // --------------------------------------------------------
+    // getPolicyByNumber
+    // --------------------------------------------------------
+
+    @Test
+    public void getPolicyByNumber_found() {
+        when(policyRepository.findByPolicyNumber("KP-000001")).thenReturn(Optional.of(testPolicy));
+
+        PolicyDTO result = policyService.getPolicyByNumber("KP-000001");
+
+        assertNotNull(result);
+        assertEquals("KP-000001", result.getPolicyNumber());
+    }
+
+    @Test(expected = ResourceNotFoundException.class)
+    public void getPolicyByNumber_notFound() {
+        when(policyRepository.findByPolicyNumber("KP-999999")).thenReturn(Optional.empty());
+        policyService.getPolicyByNumber("KP-999999");
+    }
+
+    // --------------------------------------------------------
+    // getPoliciesByHolder
+    // --------------------------------------------------------
+
+    @Test
+    public void getPoliciesByHolder_returnsList() {
+        when(policyRepository.findByPolicyHolderId(3L)).thenReturn(Arrays.asList(testPolicy));
+
+        List<PolicyDTO> result = policyService.getPoliciesByHolder(3L);
+
+        assertEquals(1, result.size());
+    }
+
+    // --------------------------------------------------------
+    // getPoliciesExpiringWithinDays
+    // --------------------------------------------------------
+
+    @Test
+    public void getPoliciesExpiringWithinDays_returnsList() {
+        when(policyRepository.findExpiringBetween(any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(Arrays.asList(testPolicy));
+
+        List<PolicyDTO> result = policyService.getPoliciesExpiringWithinDays(30);
+
+        assertEquals(1, result.size());
+    }
+
+    // --------------------------------------------------------
+    // updatePolicy - more field coverage
+    // --------------------------------------------------------
+
+    @Test
+    public void updatePolicy_multipleFieldUpdates() {
+        when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
+        when(policyRepository.save(any(Policy.class))).thenReturn(testPolicy);
+        when(auditLogRepository.save(any(AuditLog.class))).thenReturn(new AuditLog());
+
+        PolicyDTO dto = new PolicyDTO();
+        dto.setCoverageType(Policy.CoverageType.HOME);
+        dto.setEffectiveDate(LocalDate.of(2023, 1, 1));
+        dto.setExpirationDate(LocalDate.of(2025, 1, 1));
+        dto.setPremium(new BigDecimal("200.00"));
+        dto.setDeductible(new BigDecimal("1000.00"));
+        dto.setCoverageAmount(new BigDecimal("200000.00"));
+        dto.setNotes("Updated notes");
+
+        PolicyDTO result = policyService.updatePolicy(1L, dto);
+        assertNotNull(result);
+    }
+
+    @Test(expected = ResourceNotFoundException.class)
+    public void deletePolicy_notFound() {
+        when(policyRepository.findById(99L)).thenReturn(Optional.empty());
+        policyService.deletePolicy(99L);
+    }
+
+    @Test
+    public void createPolicy_withNullMaxSequence() {
+        PolicyDTO dto = new PolicyDTO();
+        dto.setPolicyHolderId(3L);
+        dto.setCoverageType(Policy.CoverageType.AUTO);
+        dto.setEffectiveDate(LocalDate.of(2024, 1, 1));
+        dto.setExpirationDate(LocalDate.of(2025, 1, 1));
+        dto.setPremium(new BigDecimal("150.00"));
+        dto.setDeductible(new BigDecimal("500.00"));
+
+        when(userRepository.findById(3L)).thenReturn(Optional.of(testUser));
+        when(policyRepository.findMaxPolicySequence()).thenReturn(null);
+        when(policyRepository.save(any(Policy.class))).thenAnswer(inv -> {
+            Policy p = inv.getArgument(0);
+            p.setId(10L);
+            return p;
+        });
+        when(auditLogRepository.save(any(AuditLog.class))).thenReturn(new AuditLog());
+
+        PolicyDTO result = policyService.createPolicy(dto);
+        assertNotNull(result);
+    }
 }
