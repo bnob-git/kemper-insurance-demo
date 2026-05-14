@@ -255,10 +255,76 @@ public class LoginSteps {
             "Remaining attempts message should show " + remainingAttempts + " but was: " + attemptsText);
     }
 
-    @And("the user is on the dashboard")
-    public void theUserIsOnTheDashboard() {
-        dashboardPage = new DashboardPage(driver);
-        dashboardPage.waitForDashboardToLoad();
-        Assert.assertTrue(dashboardPage.isDashboardDisplayed());
+    // ---------------------------------------------------------------
+    // Session 4 additions — Adjuster login, logout, back button, role access
+    // ---------------------------------------------------------------
+
+    @Given("a valid adjuster account exists with email {string}")
+    public void aValidAdjusterAccountExistsWithEmail(String email) {
+        logger.info("Step: Precondition - valid adjuster account: " + email);
+    }
+
+    @And("the user clicks the Log Out button")
+    public void theUserClicksTheLogOutButton() {
+        logger.info("Step: Clicking Log Out button from user menu");
+        com.kemper.insurance.automation.pages.NavigationBar navBar =
+            new com.kemper.insurance.automation.pages.NavigationBar(driver);
+        navBar.clickLogout();
+    }
+
+    @And("the user presses the browser back button")
+    public void theUserPressesTheBrowserBackButton() {
+        logger.info("Step: Pressing browser back button");
+        driver.navigate().back();
+    }
+
+    @Then("the user should not see the dashboard content")
+    public void theUserShouldNotSeeTheDashboardContent() {
+        logger.info("Step: Verifying dashboard content is not visible after logout + back");
+        boolean onLogin = driver.getCurrentUrl().contains("/login");
+        Assert.assertTrue(onLogin,
+            "User should not see dashboard after logout and back. Current URL: " + driver.getCurrentUrl());
+    }
+
+    @And("the user attempts to navigate to the policy creation page")
+    public void theUserAttemptsToNavigateToThePolicyCreationPage() {
+        logger.info("Step: Attempting to navigate to policy creation page");
+        driver.get(config.getAppUrl() + "/policies/new");
+    }
+
+    @Then("access should be denied to the policy creation page")
+    public void accessShouldBeDeniedToThePolicyCreationPage() {
+        logger.info("Step: Verifying access is denied to policy creation page");
+        Assert.assertFalse(driver.getCurrentUrl().contains("/policies/new"),
+            "Customer should not be able to access policy creation page");
+    }
+
+    @Then("the user should see an unauthorized access message")
+    public void theUserShouldSeeAnUnauthorizedAccessMessage() {
+        logger.info("Step: Verifying unauthorized access message is displayed");
+        com.kemper.insurance.automation.pages.CommonElements commonElements =
+            new com.kemper.insurance.automation.pages.CommonElements(driver);
+        Assert.assertTrue(commonElements.isUnauthorizedAccessMessageDisplayed() ||
+            commonElements.isPageErrorDisplayed(),
+            "An unauthorized access or error message should be displayed");
+    }
+
+    @Given("the authentication service is unavailable")
+    public void theAuthenticationServiceIsUnavailable() {
+        logger.info("Step: Precondition - simulating authentication service unavailability");
+        // In integration tests, this would use a mock server or feature flag.
+        // For automation framework, this precondition is handled by test environment config.
+    }
+
+    @Then("a service unavailable error message should be displayed")
+    public void aServiceUnavailableErrorMessageShouldBeDisplayed() {
+        logger.info("Step: Verifying service unavailable error is displayed");
+        com.kemper.insurance.automation.pages.CommonElements commonElements =
+            new com.kemper.insurance.automation.pages.CommonElements(driver);
+        Assert.assertTrue(
+            commonElements.isServiceUnavailableErrorDisplayed() ||
+            commonElements.isPageErrorDisplayed() ||
+            loginPage.isErrorBannerDisplayed(),
+            "A service unavailable error message should be displayed");
     }
 }

@@ -8,7 +8,8 @@ import com.kemper.insurance.repository.AuditLogRepository;
 import com.kemper.insurance.repository.UserRepository;
 import com.kemper.insurance.security.JwtTokenProvider;
 import com.kemper.insurance.util.Constants;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -38,7 +39,7 @@ import java.util.Map;
 public class AuthService {
 
     // LEGACY: Log4j 1.x — Migration: SLF4J
-    private static final Logger logger = Logger.getLogger(AuthService.class);
+    private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
 
     // LEGACY: Field injection — Migration: constructor injection
     @Autowired
@@ -61,13 +62,13 @@ public class AuthService {
      */
     @Transactional
     public Map<String, Object> login(LoginRequestDTO loginRequest) {
-        logger.info("Login attempt for: " + loginRequest.getEmail());
+        logger.info("Login attempt for: " + loginRequest.email());
 
         // Authenticate via Spring Security's AuthenticationManager
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(
-                loginRequest.getEmail(),
-                loginRequest.getPassword()
+                loginRequest.email(),
+                loginRequest.password()
             )
         );
 
@@ -79,12 +80,12 @@ public class AuthService {
         // Update last login timestamp
         // LEGACY: Direct repository call in service — no domain event
         userRepository.updateLastLogin(
-            getUserIdByEmail(loginRequest.getEmail()),
+            getUserIdByEmail(loginRequest.email()),
             LocalDateTime.now()
         );
 
         // Write audit log entry
-        User user = userRepository.findByEmailIgnoreCase(loginRequest.getEmail()).orElse(null);
+        User user = userRepository.findByEmailIgnoreCase(loginRequest.email()).orElse(null);
         if (user != null) {
             AuditLog auditLog = new AuditLog(
                 Constants.ENTITY_USER,
@@ -96,7 +97,7 @@ public class AuthService {
             auditLogRepository.save(auditLog);
         }
 
-        logger.info("Login successful for: " + loginRequest.getEmail());
+        logger.info("Login successful for: " + loginRequest.email());
 
         // LEGACY: Raw Map response — verbose and untyped
         Map<String, Object> response = new HashMap<>();

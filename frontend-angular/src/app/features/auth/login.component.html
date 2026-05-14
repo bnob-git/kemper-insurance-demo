@@ -1,0 +1,120 @@
+<div class="login-page">
+  <mat-card class="login-card" [@shake]="shakeState()">
+    <mat-card-content>
+      <div class="login-header">
+        <mat-icon class="logo-icon">shield</mat-icon>
+        <span data-testid="portal-version-label" class="sr-only">v3.0.0</span>
+        <h2>Kemper Insurance</h2>
+        <p class="subtitle">Agent &amp; Customer Portal</p>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-alert" data-testid="error-banner">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <form (ngSubmit)="doLogin()" #loginForm="ngForm">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Address</mat-label>
+          <mat-icon matPrefix>email</mat-icon>
+          <input
+            matInput
+            type="email"
+            name="email"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            required
+            email
+            placeholder="you@example.com"
+            #emailField="ngModel"
+            id="email"
+          />
+          @if (emailField.invalid && emailField.touched) {
+            <mat-error data-testid="email-validation-msg">Please enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input
+            matInput
+            type="password"
+            name="password"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            required
+            minlength="6"
+            placeholder="Enter your password"
+            #passwordField="ngModel"
+            id="password"
+          />
+          @if (passwordField.invalid && passwordField.touched) {
+            <mat-error data-testid="password-validation-msg">Password must be at least 6 characters.</mat-error>
+          }
+        </mat-form-field>
+
+        @if (password()) {
+          <div class="password-strength">
+            <div class="strength-bar" [class]="passwordStrength()"></div>
+            <small>
+              Password strength:
+              <span [class]="'strength-' + passwordStrength()">{{
+                passwordStrength()
+              }}</span>
+            </small>
+          </div>
+        }
+
+        <mat-checkbox
+          [ngModel]="rememberMe()"
+          (ngModelChange)="rememberMe.set($event)"
+          name="rememberMe"
+          data-testid="remember-me-checkbox"
+        >
+          Remember my email
+        </mat-checkbox>
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          class="login-btn full-width"
+          data-testid="login-submit-btn"
+          [disabled]="loginForm.invalid || isLoading()"
+        >
+          @if (isLoading()) {
+            <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
+            Signing in...
+          } @else {
+            <mat-icon>login</mat-icon>
+            Sign In
+          }
+        </button>
+      </form>
+
+      <div class="forgot-password">
+        <a href="javascript:void(0)" data-testid="forgot-password-link">Forgot your password?</a>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="demo-logins">
+        <p class="demo-label">Quick Login (Demo)</p>
+        <div class="demo-buttons">
+          <button mat-stroked-button (click)="quickLogin('agent')">
+            <mat-icon>person</mat-icon> Agent
+          </button>
+          <button mat-stroked-button (click)="quickLogin('admin')">
+            <mat-icon>admin_panel_settings</mat-icon> Admin
+          </button>
+          <button mat-stroked-button (click)="quickLogin('customer')">
+            <mat-icon>people</mat-icon> Customer
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

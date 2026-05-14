@@ -133,3 +133,78 @@ Feature: Policy Management
     When the agent opens policy "POL-AUTO-20240115-001"
     And the agent navigates to the Claims tab of the policy
     Then the claims tab should show 0 or more linked claims
+
+  # ---------------------------------------------------------------------------
+  # Scenario 12: No policies found message (Gap: AC-010)
+  # ---------------------------------------------------------------------------
+  @search @negative @tc-fr002-032
+  Scenario: System displays "No policies found" when filter yields no results
+    When the agent filters policies by status "Expired"
+    And no policies match the current filter criteria
+    Then the system should display "No policies found matching your search criteria."
+
+  # ---------------------------------------------------------------------------
+  # Scenario 13: No policies found on search (Gap: AC-010)
+  # ---------------------------------------------------------------------------
+  @search @negative @tc-fr002-033
+  Scenario: System displays "No policies found" when search yields no results
+    When the agent searches for policy number "POL-NONEXISTENT-999"
+    Then the system should display "No policies found matching your search criteria."
+
+  # ---------------------------------------------------------------------------
+  # Scenario 14: Multiple simultaneous status filters (Gap: AC-003)
+  # ---------------------------------------------------------------------------
+  @filter @tc-fr002-011
+  Scenario: Agent applies multiple status filters simultaneously
+    When the agent filters policies by status "Active" and "Pending"
+    Then all displayed policies should have status "Active" or "Pending"
+
+  # ---------------------------------------------------------------------------
+  # Scenario 15: Empty search reloads unfiltered list (Gap: AC-004)
+  # ---------------------------------------------------------------------------
+  @search @tc-fr002-015
+  Scenario: Empty search reloads the unfiltered policy list
+    When the agent searches for policy number "POL-AUTO-20240115-001"
+    And the agent clears the search field and submits an empty search
+    Then the policy list should display the complete unfiltered list
+
+  # ---------------------------------------------------------------------------
+  # Scenario 16: Immutable fields cannot be modified (Gap: AC-007)
+  # ---------------------------------------------------------------------------
+  @edit @negative @tc-fr002-024
+  Scenario: Agent cannot modify policy number on existing policy
+    Given a policy with number "POL-AUTO-20240115-001" exists in the system
+    When the agent opens policy "POL-AUTO-20240115-001"
+    Then the policy number field should be read-only
+    And the effective date field should be read-only
+    And the coverage type field should be read-only
+
+  # ---------------------------------------------------------------------------
+  # Scenario 17: Customer cannot create policies (Gap: Security)
+  # ---------------------------------------------------------------------------
+  @security @tc-fr002-048
+  Scenario: Customer cannot access policy creation functionality
+    Given a customer is logged into the Kemper Insurance portal
+    When the customer navigates to the Policies section
+    Then the "Create New Policy" button should not be visible
+    And the customer should only see their own policies
+
+  # ---------------------------------------------------------------------------
+  # Scenario 18: Policy date boundary - 31 days past rejected (Gap: BR-001)
+  # ---------------------------------------------------------------------------
+  @create @boundary @tc-fr002-035
+  Scenario: Policy effective date more than 30 days in the past is rejected
+    When the agent clicks "Create New Policy" to create a new policy
+    And the agent enters a policy effective date 31 days in the past
+    Then a validation error should indicate the effective date is out of range
+
+  # ---------------------------------------------------------------------------
+  # Scenario 19: Duplicate VIN rejection (Gap: BR-004)
+  # ---------------------------------------------------------------------------
+  @create @negative @tc-fr002-040
+  Scenario: Auto policy creation rejected for VIN tied to existing active policy
+    Given an active auto policy exists with VIN "WBAEW53464B330547"
+    When the agent clicks "Create New Policy" to create a new policy
+    And the agent fills in auto policy details with VIN "WBAEW53464B330547"
+    And the agent saves the new policy
+    Then the system should reject the policy with a duplicate VIN error

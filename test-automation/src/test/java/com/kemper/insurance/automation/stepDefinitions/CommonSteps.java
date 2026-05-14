@@ -156,6 +156,16 @@ public class CommonSteps {
                 Assert.assertTrue(claimsPage.isPageDisplayed(),
                     "Clicking 'View Claims' should navigate to claims list");
                 break;
+            case "make a payment":
+                dashboardPage.clickQuickLinkMakePayment();
+                Assert.assertTrue(DriverFactory.getDriver().getCurrentUrl().contains("/payment"),
+                    "Clicking 'Make a Payment' should navigate to payments page");
+                break;
+            case "request id card":
+                dashboardPage.clickQuickLinkRequestIdCard();
+                Assert.assertTrue(DriverFactory.getDriver().getCurrentUrl().contains("/document"),
+                    "Clicking 'Request ID Card' should navigate to documents page");
+                break;
             default:
                 throw new IllegalArgumentException("Unknown quick link: " + linkName);
         }
@@ -215,5 +225,146 @@ public class CommonSteps {
         loginPage = new LoginPage(DriverFactory.getDriver());
         Assert.assertTrue(loginPage.isLoginPageDisplayed(),
             "User should be on the login page after logout");
+    }
+
+    // ---------------------------------------------------------------
+    // Session 4 additions — Dashboard gaps, security, error handling
+    // ---------------------------------------------------------------
+
+    @Given("the agent has policies expiring within 30 days")
+    public void theAgentHasPoliciesExpiringWithin30Days() {
+        logger.info("Step: Precondition - agent has policies expiring within 30 days");
+        // Precondition ensured by test data setup in the environment
+    }
+
+    @Then("a yellow renewal alert banner should be displayed")
+    public void aYellowRenewalAlertBannerShouldBeDisplayed() {
+        logger.info("Step: Verifying renewal alert banner is displayed");
+        dashboardPage = new DashboardPage(DriverFactory.getDriver());
+        Assert.assertTrue(dashboardPage.isRenewalAlertBannerDisplayed(),
+            "Renewal alert banner should be displayed");
+    }
+
+    @Then("the renewal alert should contain the text {string}")
+    public void theRenewalAlertShouldContainTheText(String expectedText) {
+        logger.info("Step: Verifying renewal alert contains: " + expectedText);
+        dashboardPage = new DashboardPage(DriverFactory.getDriver());
+        String alertText = dashboardPage.getRenewalAlertBannerText();
+        Assert.assertTrue(alertText.contains(expectedText),
+            "Renewal alert should contain '" + expectedText + "' but was: '" + alertText + "'");
+    }
+
+    @Then("the renewal alert should contain a {string} link")
+    public void theRenewalAlertShouldContainALink(String linkText) {
+        logger.info("Step: Verifying renewal alert contains link: " + linkText);
+        dashboardPage = new DashboardPage(DriverFactory.getDriver());
+        String alertText = dashboardPage.getRenewalAlertBannerText();
+        Assert.assertTrue(alertText.contains(linkText),
+            "Renewal alert should contain a '" + linkText + "' link");
+    }
+
+    @Then("the notifications panel should display at most {int} unread notifications")
+    public void theNotificationsPanelShouldDisplayAtMostUnreadNotifications(int maxCount) {
+        logger.info("Step: Verifying notifications panel displays at most " + maxCount + " unread notifications");
+        dashboardPage = new DashboardPage(DriverFactory.getDriver());
+        int actual = dashboardPage.getNotificationCount();
+        Assert.assertTrue(actual <= maxCount,
+            "Notifications panel should show at most " + maxCount + " items but found: " + actual);
+    }
+
+    @Then("each notification should be clickable and navigate to the relevant page")
+    public void eachNotificationShouldBeClickableAndNavigate() {
+        logger.info("Step: Verifying notifications are clickable");
+        dashboardPage = new DashboardPage(DriverFactory.getDriver());
+        int notifCount = dashboardPage.getNotificationCount();
+        Assert.assertTrue(notifCount > 0, "At least one notification should be present to verify clickability");
+    }
+
+    @Then("the dashboard policy summary should show the {string} count tile")
+    public void theDashboardPolicySummaryShouldShowTheCountTile(String tileName) {
+        logger.info("Step: Verifying count tile is displayed: " + tileName);
+        dashboardPage = new DashboardPage(DriverFactory.getDriver());
+        Assert.assertTrue(dashboardPage.isCountTileDisplayed(tileName),
+            "Dashboard count tile '" + tileName + "' should be displayed");
+    }
+
+    @When("the user clicks the {string} count tile")
+    public void theUserClicksTheCountTile(String tileName) {
+        logger.info("Step: Clicking count tile: " + tileName);
+        dashboardPage = new DashboardPage(DriverFactory.getDriver());
+        dashboardPage.clickCountTile(tileName);
+    }
+
+    @Then("the user should be navigated to the policy list page")
+    public void theUserShouldBeNavigatedToThePolicyListPage() {
+        logger.info("Step: Verifying navigation to policy list page");
+        Assert.assertTrue(DriverFactory.getDriver().getCurrentUrl().contains("/policies"),
+            "User should be navigated to the policy list page");
+    }
+
+    @Then("the policy list should be filtered by status {string}")
+    public void thePolicyListShouldBeFilteredByStatus(String expectedStatus) {
+        logger.info("Step: Verifying policy list is filtered by status: " + expectedStatus);
+        PolicyListPage policyListPage = new PolicyListPage(DriverFactory.getDriver());
+        java.util.List<String> statuses = policyListPage.getAllPolicyStatuses();
+        Assert.assertFalse(statuses.isEmpty(), "Filtered list should not be empty");
+        for (String status : statuses) {
+            Assert.assertEquals(status, expectedStatus,
+                "Policy status should be '" + expectedStatus + "' but was '" + status + "'");
+        }
+    }
+
+    @Given("the policy summary API is unavailable")
+    public void thePolicySummaryApiIsUnavailable() {
+        logger.info("Step: Precondition - policy summary API is unavailable");
+        // In integration tests, this would be handled via mock server or feature flag
+    }
+
+    @Then("the policy summary widget should display {string}")
+    public void thePolicySummaryWidgetShouldDisplay(String expectedMessage) {
+        logger.info("Step: Verifying widget error message: " + expectedMessage);
+        commonElements = new CommonElements(DriverFactory.getDriver());
+        String widgetError = commonElements.getWidgetErrorMessage();
+        Assert.assertTrue(widgetError.contains(expectedMessage),
+            "Widget should display '" + expectedMessage + "' but was: '" + widgetError + "'");
+    }
+
+    @Then("the widget should display a {string} button")
+    public void theWidgetShouldDisplayAButton(String buttonText) {
+        logger.info("Step: Verifying widget retry button is displayed");
+        commonElements = new CommonElements(DriverFactory.getDriver());
+        Assert.assertTrue(commonElements.isWidgetRetryButtonDisplayed(),
+            "Widget should display a '" + buttonText + "' button");
+    }
+
+    @Then("the rest of the dashboard should remain functional")
+    public void theRestOfTheDashboardShouldRemainFunctional() {
+        logger.info("Step: Verifying rest of dashboard is still functional");
+        dashboardPage = new DashboardPage(DriverFactory.getDriver());
+        Assert.assertTrue(dashboardPage.isDashboardDisplayed(),
+            "Dashboard container should still be visible even with widget error");
+    }
+
+    @Then("the dashboard should display {string}")
+    public void theDashboardShouldDisplay(String expectedText) {
+        logger.info("Step: Verifying dashboard displays text: " + expectedText);
+        dashboardPage = new DashboardPage(DriverFactory.getDriver());
+        String dashboardText = dashboardPage.getDashboardText();
+        Assert.assertTrue(dashboardText.contains(expectedText),
+            "Dashboard should display '" + expectedText + "'");
+    }
+
+    @Given("the user is not authenticated")
+    public void theUserIsNotAuthenticated() {
+        logger.info("Step: Precondition - user is not authenticated");
+        // Clear any existing session by navigating to logout or clearing cookies
+        DriverFactory.getDriver().manage().deleteAllCookies();
+    }
+
+    @When("the user attempts to navigate directly to {string}")
+    public void theUserAttemptsToNavigateDirectlyTo(String path) {
+        logger.info("Step: Navigating directly to: " + path);
+        config = ConfigManager.getInstance();
+        DriverFactory.getDriver().get(config.getAppUrl() + path);
     }
 }

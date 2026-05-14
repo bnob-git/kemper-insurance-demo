@@ -1,0 +1,221 @@
+<div class="policy-detail-page">
+  @if (isLoading()) {
+    <app-loading-spinner></app-loading-spinner>
+  }
+
+  @if (policyNotFound() && !isLoading()) {
+    <div class="not-found">
+      <mat-icon>warning</mat-icon>
+      <h2>Policy Not Found</h2>
+      <p>The policy you're looking for doesn't exist or has been removed.</p>
+      <button mat-raised-button color="primary" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon> Back to Policies
+      </button>
+    </div>
+  }
+
+  @if (policy() && !isLoading()) {
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a routerLink="/dashboard"><mat-icon>dashboard</mat-icon> Dashboard</a>
+      <mat-icon>chevron_right</mat-icon>
+      <a routerLink="/policies"><mat-icon>description</mat-icon> Policies</a>
+      <mat-icon>chevron_right</mat-icon>
+      <span>{{ policy()!.policyNumber }}</span>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div>
+          <h1>
+            <mat-icon>{{ getCoverageIcon(policy()!.coverageType) }}</mat-icon>
+            {{ policy()!.policyNumber }}
+            <span class="status-chip" [class]="getStatusClass(policy()!.status)">{{ policy()!.status }}</span>
+          </h1>
+          <p class="subtitle">{{ policy()!.description }}</p>
+        </div>
+        <div class="header-actions">
+          <button mat-stroked-button (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon> Back
+          </button>
+          <button mat-stroked-button (click)="printPolicy()">
+            <mat-icon>print</mat-icon> Print
+          </button>
+          @if (policy()!.status === 'Active') {
+            <button mat-raised-button color="primary" (click)="fileClaim()">
+              <mat-icon>add</mat-icon> File Claim
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (isExpiringSoon()) {
+      <div class="expiring-alert">
+        <mat-icon>warning</mat-icon>
+        <strong>Expiring Soon!</strong> This policy expires in <strong>{{ daysUntilExpiry() }}</strong> days.
+        Please contact your agent about renewal.
+      </div>
+    }
+
+    <!-- Tabs -->
+    <mat-tab-group animationDuration="300ms">
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>info</mat-icon> Details
+        </ng-template>
+
+        <div class="tab-content">
+          <div class="detail-grid">
+            <mat-card>
+              <mat-card-header>
+                <mat-card-title><mat-icon>person</mat-icon> Policyholder Information</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="detail-row">
+                  <span class="label">Name</span>
+                  <span>{{ policy()!.holderName }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Email</span>
+                  <a href="mailto:{{ policy()!.holderEmail }}">{{ policy()!.holderEmail }}</a>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Agent Code</span>
+                  <span>{{ policy()!.agentCode }}</span>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card>
+              <mat-card-header>
+                <mat-card-title><mat-icon>event</mat-icon> Policy Dates</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="detail-row">
+                  <span class="label">Effective Date</span>
+                  <span>{{ policy()!.effectiveDate | date:'mediumDate' }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Expiration Date</span>
+                  <span>{{ policy()!.expirationDate | date:'mediumDate' }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Payment Frequency</span>
+                  <span>{{ policy()!.paymentFrequency }}</span>
+                </div>
+                @if (policy()!.lastPaymentDate) {
+                  <div class="detail-row">
+                    <span class="label">Last Payment</span>
+                    <span>{{ policy()!.lastPaymentDate | date:'mediumDate' }}</span>
+                  </div>
+                }
+              </mat-card-content>
+            </mat-card>
+          </div>
+
+          @if (policy()!.notes) {
+            <mat-card class="notes-card">
+              <mat-card-header>
+                <mat-card-title><mat-icon>note</mat-icon> Notes</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <p>{{ policy()!.notes }}</p>
+              </mat-card-content>
+            </mat-card>
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>shield</mat-icon> Coverage
+        </ng-template>
+
+        <div class="tab-content">
+          <mat-card>
+            <mat-card-content>
+              <div class="detail-row">
+                <span class="label">Coverage Type</span>
+                <span>{{ policy()!.coverageType }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Premium</span>
+                <span>{{ policy()!.premium | currency }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Deductible</span>
+                <span>{{ policy()!.deductible | currency }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Coverage Limit</span>
+                <span>{{ policy()!.coverageLimit | currency }}</span>
+              </div>
+              @if (policy()!.vehicleVin) {
+                <div class="detail-row">
+                  <span class="label">Vehicle VIN</span>
+                  <span>{{ policy()!.vehicleVin }}</span>
+                </div>
+              }
+              @if (policy()!.propertyAddress) {
+                <div class="detail-row">
+                  <span class="label">Property Address</span>
+                  <span>{{ policy()!.propertyAddress }}</span>
+                </div>
+              }
+              @if (policy()!.beneficiary) {
+                <div class="detail-row">
+                  <span class="label">Beneficiary</span>
+                  <span>{{ policy()!.beneficiary }}</span>
+                </div>
+              }
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>folder_open</mat-icon> Related Claims
+          @if (relatedClaims().length) {
+            <span class="tab-badge">{{ relatedClaims().length }}</span>
+          }
+        </ng-template>
+
+        <div class="tab-content">
+          @if (relatedClaims().length > 0) {
+            <mat-card>
+              <mat-card-content>
+                @for (claim of relatedClaims(); track claim.id) {
+                  <div class="claim-row">
+                    <div class="claim-info">
+                      <strong>{{ claim.claimNumber }}</strong>
+                      <span class="claim-desc">{{ claim.description | slice:0:80 }}...</span>
+                    </div>
+                    <div class="claim-meta">
+                      <span class="status-chip" [class]="getStatusClass(claim.status)">{{ claim.status }}</span>
+                      <span>{{ claim.amount | currency }}</span>
+                      <span class="claim-date">{{ claim.dateReported | date:'mediumDate' }}</span>
+                    </div>
+                  </div>
+                }
+              </mat-card-content>
+            </mat-card>
+          } @else {
+            <div class="empty-state">
+              <mat-icon>folder_off</mat-icon>
+              <h3>No claims filed</h3>
+              <p>No claims have been filed against this policy.</p>
+              @if (policy()!.status === 'Active') {
+                <button mat-raised-button color="primary" (click)="fileClaim()">
+                  <mat-icon>add</mat-icon> File a Claim
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>

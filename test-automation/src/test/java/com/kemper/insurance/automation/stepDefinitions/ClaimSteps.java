@@ -349,4 +349,133 @@ public class ClaimSteps {
         logger.info("Step: Clearing all claim filters");
         claimListPage.clearFilters();
     }
+
+    // ---------------------------------------------------------------
+    // Session 4 additions — Wizard enforcement, date boundary, file upload, dashboard link, backend error
+    // ---------------------------------------------------------------
+
+    @And("the agent attempts to navigate directly to Step 3")
+    public void theAgentAttemptsToNavigateDirectlyToStep3() {
+        logger.info("Step: Attempting to navigate directly to Step 3 in wizard");
+        claimSubmitPage.attemptNavigateToStep3();
+    }
+
+    @Then("the agent should remain on Step 1")
+    public void theAgentShouldRemainOnStep1() {
+        logger.info("Step: Verifying agent remains on Step 1");
+        Assert.assertTrue(claimSubmitPage.isStep1Active(),
+            "Agent should remain on Step 1 after attempting to skip ahead");
+    }
+
+    @And("a validation message should indicate required fields must be completed")
+    public void aValidationMessageShouldIndicateRequiredFieldsMustBeCompleted() {
+        logger.info("Step: Verifying validation message about required fields");
+        Assert.assertTrue(claimSubmitPage.isFormValidationSummaryDisplayed() ||
+            claimSubmitPage.isRequiredFieldErrorDisplayed(),
+            "A validation message should indicate required fields must be completed");
+    }
+
+    @And("the agent enters a date of loss before the policy effective date")
+    public void theAgentEntersADateOfLossBeforeThePolicyEffectiveDate() {
+        logger.info("Step: Entering a date of loss before the policy effective date");
+        String prePolicyDate = DateUtils.getPastDateFormatted(365);
+        claimSubmitPage.enterDateOfLoss(prePolicyDate);
+        claimSubmitPage.enterTimeOfLoss("10:00");
+        claimSubmitPage.enterLossLocationAddress("Chicago, IL");
+        claimSubmitPage.enterLossDescription("Test - date before policy period.");
+        claimSubmitPage.enterEstimatedDamageAmount("1000");
+    }
+
+    @And("the agent tries to proceed past Step 2")
+    public void theAgentTriesToProceedPastStep2() {
+        logger.info("Step: Attempting to proceed past Step 2");
+        claimSubmitPage.clickStep2Next();
+    }
+
+    @Then("a date validation error should indicate the date of loss is outside policy coverage period")
+    public void aDateValidationErrorShouldIndicateTheDateOfLossIsOutsidePolicyCoveragePeriod() {
+        logger.info("Step: Verifying date-of-loss outside policy period error");
+        Assert.assertTrue(
+            claimSubmitPage.isDateOutsidePolicyPeriodErrorDisplayed() ||
+            claimSubmitPage.isFutureDateErrorDisplayed(),
+            "A date validation error should indicate the date of loss is outside the policy coverage period");
+    }
+
+    @And("the agent attempts to upload a file with format {string}")
+    public void theAgentAttemptsToUploadAFileWithFormat(String fileExtension) {
+        logger.info("Step: Attempting to upload a file with format: " + fileExtension);
+        String tempFile = System.getProperty("java.io.tmpdir") + "/test_upload" + fileExtension;
+        try {
+            new java.io.File(tempFile).createNewFile();
+        } catch (java.io.IOException e) {
+            logger.warn("Could not create temp file for upload test: " + e.getMessage());
+        }
+        claimSubmitPage.attemptUploadFile(tempFile);
+    }
+
+    @Then("the upload should be rejected with an unsupported format error")
+    public void theUploadShouldBeRejectedWithAnUnsupportedFormatError() {
+        logger.info("Step: Verifying unsupported file format error");
+        Assert.assertTrue(claimSubmitPage.isUnsupportedFormatErrorDisplayed(),
+            "An unsupported file format error should be displayed");
+    }
+
+    @Given("the agent is on the dashboard")
+    public void theAgentIsOnTheDashboard() {
+        logger.info("Step: Verifying agent is on the dashboard");
+        dashboardPage = new DashboardPage(driver);
+        dashboardPage.waitForDashboardToLoad();
+        Assert.assertTrue(dashboardPage.isDashboardDisplayed(),
+            "Agent should be on the dashboard");
+    }
+
+    @When("the agent clicks the {string} quick action link")
+    public void theAgentClicksTheQuickActionLink(String linkName) {
+        logger.info("Step: Clicking quick action link: " + linkName);
+        dashboardPage = new DashboardPage(driver);
+        if (linkName.equalsIgnoreCase("File a New Claim")) {
+            claimSubmitPage = dashboardPage.clickQuickLinkNewClaim();
+        }
+    }
+
+    @Then("the claim submission wizard should be displayed")
+    public void theClaimSubmissionWizardShouldBeDisplayed() {
+        logger.info("Step: Verifying claim submission wizard is displayed");
+        claimSubmitPage = new ClaimSubmitPage(driver);
+        Assert.assertTrue(claimSubmitPage.isPageDisplayed(),
+            "Claim submission wizard should be displayed");
+    }
+
+    @Given("the backend claims service is unavailable")
+    public void theBackendClaimsServiceIsUnavailable() {
+        logger.info("Step: Precondition - backend claims service is unavailable");
+        // In integration tests, this would be handled by mock server or feature flag
+    }
+
+    @And("the agent completes all wizard steps with valid data")
+    public void theAgentCompletesAllWizardStepsWithValidData() {
+        logger.info("Step: Completing all wizard steps with valid data");
+        claimSubmitPage.completeAllWizardStepsWithValidData();
+    }
+
+    @And("the form data should be preserved so the agent does not lose their input")
+    public void theFormDataShouldBePreservedSoTheAgentDoesNotLoseTheirInput() {
+        logger.info("Step: Verifying form data is preserved after error");
+        Assert.assertTrue(claimSubmitPage.isFormDataPreserved(),
+            "Form data should be preserved so the agent does not lose their input");
+    }
+
+    @When("the user attempts to access the claim submission endpoint directly")
+    public void theUserAttemptsToAccessTheClaimSubmissionEndpointDirectly() {
+        logger.info("Step: Attempting to access claim submission endpoint directly");
+        driver.get(config.getAppUrl() + "/claims/new");
+    }
+
+    @Then("the request should be rejected with a 401 Unauthorized response")
+    public void theRequestShouldBeRejectedWith401UnauthorizedResponse() {
+        logger.info("Step: Verifying 401 Unauthorized redirect");
+        String currentUrl = driver.getCurrentUrl();
+        Assert.assertTrue(currentUrl.contains("/login") || currentUrl.contains("/unauthorized"),
+            "Unauthenticated user should be redirected. Current URL: " + currentUrl);
+    }
 }

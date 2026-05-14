@@ -1,0 +1,11 @@
+@if (authService.isAuthenticated()) {
+  <app-navigation-bar></app-navigation-bar>
+}
+
+<main [class.with-toolbar]="authService.isAuthenticated()">
+  <router-outlet></router-outlet>
+</main>
+
+@if (authService.isAuthenticated()) {
+  <app-footer></app-footer>
+}

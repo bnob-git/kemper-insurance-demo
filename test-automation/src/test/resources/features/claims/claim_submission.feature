@@ -132,3 +132,83 @@ Feature: Claim Submission
     And the agent reviews the claim summary and submits
     Then the claim should be submitted successfully
     And a unique claim number should be generated
+
+  # ---------------------------------------------------------------------------
+  # Scenario 7: Wizard enforces sequential navigation (Gap: AC-003)
+  # ---------------------------------------------------------------------------
+  @validation @wizard @tc-fr003-008
+  Scenario: Agent cannot skip wizard steps without completing prior steps
+    When the agent selects policy "POL-AUTO-20240115-001" for the claim
+    And the agent selects claim type "Auto" and sub-type "Collision"
+    And the agent attempts to navigate directly to Step 3
+    Then the agent should remain on Step 1
+    And a validation message should indicate required fields must be completed
+
+  # ---------------------------------------------------------------------------
+  # Scenario 8: Date of loss outside policy dates rejected (Gap: AC-006)
+  # ---------------------------------------------------------------------------
+  @validation @date-validation @tc-fr003-020
+  Scenario: System rejects claim when date of loss is before policy effective date
+    When the agent selects policy "POL-AUTO-20240115-001" for the claim
+    And the agent selects claim type "Auto" and sub-type "Collision"
+    And the agent enters claimant details:
+      | Name  | Michael Chen           |
+      | Phone | 773-555-0202           |
+      | Email | michael.chen@gmail.com |
+    And the agent proceeds to Step 2
+    And the agent enters a date of loss before the policy effective date
+    And the agent tries to proceed past Step 2
+    Then a date validation error should indicate the date of loss is outside policy coverage period
+
+  # ---------------------------------------------------------------------------
+  # Scenario 9: Unsupported file format rejected (Gap: AC-007)
+  # ---------------------------------------------------------------------------
+  @document-upload @negative @tc-fr003-027
+  Scenario: System rejects unsupported file format during document upload
+    When the agent selects policy "POL-AUTO-20240115-001" for the claim
+    And the agent selects claim type "Auto" and sub-type "Collision"
+    And the agent enters claimant details:
+      | Name  | Michael Chen           |
+      | Phone | 773-555-0202           |
+      | Email | michael.chen@gmail.com |
+    And the agent proceeds to Step 2
+    And the agent enters incident details:
+      | Date of Loss     | 01/28/2024          |
+      | Time of Loss     | 10:00               |
+      | Location         | Chicago, IL         |
+      | Description      | Vehicle damage.     |
+      | Estimated Damage | 2000                |
+    And the agent proceeds to Step 3
+    And the agent attempts to upload a file with format ".exe"
+    Then the upload should be rejected with an unsupported format error
+
+  # ---------------------------------------------------------------------------
+  # Scenario 10: Access claim form from Dashboard quick link (Gap: AC-001)
+  # ---------------------------------------------------------------------------
+  @navigation @tc-fr003-001
+  Scenario: Agent accesses claim form from Dashboard "File a New Claim" quick link
+    Given the agent is on the dashboard
+    When the agent clicks the "File a New Claim" quick action link
+    Then the claim submission wizard should be displayed
+    And the current URL should contain "/claims/new"
+
+  # ---------------------------------------------------------------------------
+  # Scenario 11: Claim submission when backend unavailable (Gap: Exception)
+  # ---------------------------------------------------------------------------
+  @exception @tc-fr003-048
+  Scenario: Claim submission shows error when backend service is unavailable
+    Given the backend claims service is unavailable
+    When the agent selects policy "POL-AUTO-20240115-001" for the claim
+    And the agent completes all wizard steps with valid data
+    And the agent reviews the claim summary and submits
+    Then a service unavailable error message should be displayed
+    And the form data should be preserved so the agent does not lose their input
+
+  # ---------------------------------------------------------------------------
+  # Scenario 12: Unauthenticated user cannot submit claims (Gap: Security)
+  # ---------------------------------------------------------------------------
+  @security @tc-fr003-051
+  Scenario: Unauthenticated user cannot access claim submission API
+    Given the user is not authenticated
+    When the user attempts to access the claim submission endpoint directly
+    Then the request should be rejected with a 401 Unauthorized response

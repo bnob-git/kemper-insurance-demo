@@ -350,4 +350,33 @@ public class PolicyListPage extends BasePage {
         waitForLoadingSpinnerToDisappear();
         return this;
     }
+
+    // ---------------------------------------------------------------
+    // Additional accessors (Session 4 additions)
+    // ---------------------------------------------------------------
+
+    /**
+     * Returns true if the "Create New Policy" button is visible.
+     */
+    public boolean isCreateNewPolicyButtonVisible() {
+        return isElementVisible(createNewPolicyButton);
+    }
+
+    /**
+     * Returns the text of the "No results" message.
+     */
+    public String getNoResultsMessageText() {
+        return getElementText(noResultsMessage);
+    }
+
+    /**
+     * Clears the search input field and submits an empty search.
+     */
+    public PolicyListPage clearSearchAndSubmit() {
+        logger.info("Clearing policy search and submitting empty search");
+        clearFieldWithKeyboard(policySearchInput);
+        clickElement(searchButton);
+        waitForLoadingSpinnerToDisappear();
+        return this;
+    }
 }

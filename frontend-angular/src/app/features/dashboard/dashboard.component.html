@@ -1,0 +1,178 @@
+<div class="dashboard-page" data-testid="dashboard-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>
+          <mat-icon>dashboard</mat-icon>
+          <span data-testid="welcome-message">{{ greeting() }},</span> <span data-testid="logged-in-user-name">{{ userName() }}</span>!
+        </h1>
+        <p class="subtitle">Here's an overview of your insurance portfolio.</p>
+      </div>
+      <button mat-raised-button color="primary" (click)="submitNewClaim()" data-testid="quick-link-new-claim">
+        <mat-icon>add</mat-icon> File New Claim
+      </button>
+    </div>
+  </div>
+
+  @if (isLoadingPolicies() && isLoadingClaims()) {
+    <app-loading-spinner></app-loading-spinner>
+  }
+
+  <!-- Summary Stats Cards -->
+  @if (!isLoadingPolicies()) {
+    <div class="stats-grid">
+      <mat-card class="stats-card">
+        <mat-card-content>
+          <mat-icon class="stats-icon primary">description</mat-icon>
+          <h3>{{ summaryStats().totalPolicies }}</h3>
+          <p>Total Policies</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stats-card">
+        <mat-card-content>
+          <mat-icon class="stats-icon success">check_circle</mat-icon>
+          <h3 data-testid="active-policies-count">{{ summaryStats().activePolicies }}</h3>
+          <p>Active</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stats-card">
+        <mat-card-content>
+          <mat-icon class="stats-icon info">attach_money</mat-icon>
+          <h3 data-testid="total-premium-amount">{{ summaryStats().totalPremium | currency }}</h3>
+          <p>Total Premium</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stats-card">
+        <mat-card-content>
+          <mat-icon class="stats-icon warning">folder_open</mat-icon>
+          <h3 data-testid="open-claims-count">{{ summaryStats().openClaims }}</h3>
+          <p>Open Claims</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stats-card">
+        <mat-card-content>
+          <mat-icon class="stats-icon warning">schedule</mat-icon>
+          <h3>{{ summaryStats().pendingClaims }}</h3>
+          <p>In Review</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stats-card">
+        <mat-card-content>
+          <mat-icon class="stats-icon danger">warning</mat-icon>
+          <h3>{{ summaryStats().totalClaimAmount | currency }}</h3>
+          <p>Claims Total</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Recent Policies -->
+    <mat-card class="content-card policies-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>description</mat-icon> Recent Policies
+        </mat-card-title>
+        <a class="view-all" (click)="goToPolicies()" data-testid="quick-link-view-policies">View All <mat-icon>arrow_forward</mat-icon></a>
+      </mat-card-header>
+      <mat-card-content>
+        @if (!isLoadingPolicies()) {
+          <table mat-table [dataSource]="policies()" class="full-width">
+            <ng-container matColumnDef="policyNumber">
+              <th mat-header-cell *matHeaderCellDef>Policy #</th>
+              <td mat-cell *matCellDef="let p">
+                <a class="link" (click)="goToPolicy(p.id)">{{ p.policyNumber }}</a>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="holderName">
+              <th mat-header-cell *matHeaderCellDef>Policyholder</th>
+              <td mat-cell *matCellDef="let p">{{ p.holderName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="coverageType">
+              <th mat-header-cell *matHeaderCellDef>Type</th>
+              <td mat-cell *matCellDef="let p">{{ p.coverageType }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let p">
+                <span class="status-chip" [class]="getStatusClass(p.status)">{{ p.status }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="premium">
+              <th mat-header-cell *matHeaderCellDef>Premium</th>
+              <td mat-cell *matCellDef="let p">{{ p.premium | currency }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="policyColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: policyColumns" (click)="goToPolicy(row.id)" class="clickable-row"></tr>
+          </table>
+        } @else {
+          <app-loading-spinner></app-loading-spinner>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Recent Activity -->
+    <mat-card class="content-card activity-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>history</mat-icon> Recent Activity
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (!isLoadingActivity()) {
+          <mat-list>
+            @for (activity of recentActivity(); track activity.id) {
+              <mat-list-item>
+                <mat-icon matListItemIcon [class]="'activity-icon ' + activity.color">{{ activity.icon }}</mat-icon>
+                <span matListItemTitle>{{ activity.message }}</span>
+                <span matListItemLine class="activity-time">{{ activity.timestamp | date:'short' }}</span>
+              </mat-list-item>
+            }
+          </mat-list>
+        } @else {
+          <app-loading-spinner></app-loading-spinner>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Recent Claims -->
+  @if (!isLoadingClaims()) {
+    <mat-card class="content-card claims-summary-card" data-testid="recent-claims-section">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>folder_open</mat-icon> Recent Claims
+        </mat-card-title>
+        <a class="view-all" (click)="goToClaims()" data-testid="quick-link-view-claims">View All <mat-icon>arrow_forward</mat-icon></a>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="claims-list">
+          @for (claim of recentClaims(); track claim.id) {
+            <div class="claim-item">
+              <div class="claim-info">
+                <strong>{{ claim.claimNumber }}</strong>
+                <span class="claim-desc">{{ claim.description | slice:0:60 }}...</span>
+              </div>
+              <div class="claim-meta">
+                <span class="status-chip" [class]="getStatusClass(claim.status)">{{ claim.status }}</span>
+                <span class="claim-amount">{{ claim.amount | currency }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

@@ -1,6 +1,7 @@
 package com.kemper.insurance.service;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -27,7 +28,7 @@ import org.springframework.stereotype.Service;
 public class EmailService {
 
     // LEGACY: Log4j 1.x
-    private static final Logger logger = Logger.getLogger(EmailService.class);
+    private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
 
     // LEGACY: Field injection; also injecting implementation class rather than interface
     @Autowired

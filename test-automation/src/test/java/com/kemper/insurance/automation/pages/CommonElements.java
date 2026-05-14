@@ -367,4 +367,48 @@ public class CommonElements extends BasePage {
         scrollToBottom();
         clickElement(footerContactUsLink);
     }
+
+    // ---------------------------------------------------------------
+    // Service error helpers (Session 4 additions)
+    // ---------------------------------------------------------------
+
+    /**
+     * Returns true if a service unavailable error message is displayed.
+     */
+    public boolean isServiceUnavailableErrorDisplayed() {
+        By errorLocator = By.cssSelector("[data-testid='service-unavailable-error']");
+        return isElementVisible(errorLocator);
+    }
+
+    /**
+     * Returns the service unavailable error message text.
+     */
+    public String getServiceUnavailableErrorMessage() {
+        By errorLocator = By.cssSelector("[data-testid='service-unavailable-error']");
+        return waitForElement(errorLocator).getText().trim();
+    }
+
+    /**
+     * Returns true if an unauthorized access message is displayed.
+     */
+    public boolean isUnauthorizedAccessMessageDisplayed() {
+        By locator = By.cssSelector("[data-testid='unauthorized-access-message']");
+        return isElementVisible(locator);
+    }
+
+    /**
+     * Returns the widget-level error message text for a specific widget.
+     */
+    public String getWidgetErrorMessage() {
+        By locator = By.cssSelector("[data-testid='widget-error-message']");
+        return waitForElement(locator).getText().trim();
+    }
+
+    /**
+     * Returns true if a widget-level Retry button is displayed.
+     */
+    public boolean isWidgetRetryButtonDisplayed() {
+        By locator = By.cssSelector("[data-testid='widget-retry-btn']");
+        return isElementVisible(locator);
+    }
 }

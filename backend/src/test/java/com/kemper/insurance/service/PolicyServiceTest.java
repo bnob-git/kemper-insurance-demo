@@ -8,13 +8,15 @@ import com.kemper.insurance.model.entity.User;
 import com.kemper.insurance.repository.AuditLogRepository;
 import com.kemper.insurance.repository.PolicyRepository;
 import com.kemper.insurance.repository.UserRepository;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,9 +29,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -37,29 +40,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * Unit tests for PolicyService.
- *
- * LEGACY: JUnit 4 (@RunWith, @Before, @Test, org.junit.Assert.*).
- *
- * Migration to JUnit 5:
- *   - @RunWith(MockitoJUnitRunner.class)    → @ExtendWith(MockitoExtension.class)
- *   - @Before                              → @BeforeEach
- *   - @Test (org.junit.Test)               → @Test (org.junit.jupiter.api.Test)
- *   - org.junit.Assert.assertEquals()      → org.junit.jupiter.api.Assertions.assertEquals()
- *   - org.junit.Assert.assertNotNull()     → org.junit.jupiter.api.Assertions.assertNotNull()
- *   - expected = X.class in @Test          → assertThrows() in JUnit 5
- *
- * LEGACY: Manual SecurityContext mock setup.
- * Migration: Use @WithMockUser (Spring Security Test) in @SpringBootTest tests.
- *
- * LEGACY: MockitoJUnitRunner.Silent used to suppress "unnecessary stubbing" warnings
- * that arise from the shared @Before stub setup across tests that don't exercise
- * all stubs. Migration: JUnit 5 + @ExtendWith(MockitoExtension.class) with
- * per-test setup is cleaner and avoids this issue.
- */
-@RunWith(MockitoJUnitRunner.Silent.class)
-public class PolicyServiceTest {
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class PolicyServiceTest {
 
     @Mock
     private PolicyRepository policyRepository;
@@ -77,10 +60,8 @@ public class PolicyServiceTest {
     private Policy testPolicy;
     private PolicyDTO testPolicyDTO;
 
-    // LEGACY: @Before (JUnit 4) — Migration: @BeforeEach (JUnit 5)
-    @Before
-    public void setUp() {
-        // Set up a mock SecurityContext (avoids NPE in getCurrentUserEmail())
+    @BeforeEach
+    void setUp() {
         Authentication auth = mock(Authentication.class);
         when(auth.isAuthenticated()).thenReturn(true);
         when(auth.getName()).thenReturn("j.martinez@kemper.com");
@@ -88,7 +69,6 @@ public class PolicyServiceTest {
         when(secCtx.getAuthentication()).thenReturn(auth);
         SecurityContextHolder.setContext(secCtx);
 
-        // Test user
         testUser = new User();
         testUser.setId(3L);
         testUser.setEmail("sarah.johnson@email.com");
@@ -99,7 +79,6 @@ public class PolicyServiceTest {
         testUser.setCreatedAt(LocalDateTime.now());
         testUser.setUpdatedAt(LocalDateTime.now());
 
-        // Test policy
         testPolicy = new Policy();
         testPolicy.setId(1L);
         testPolicy.setPolicyNumber("KP-000001");
@@ -114,16 +93,11 @@ public class PolicyServiceTest {
         testPolicy.setCreatedAt(LocalDateTime.now());
         testPolicy.setUpdatedAt(LocalDateTime.now());
 
-        // DTO representation
         testPolicyDTO = PolicyDTO.fromEntity(testPolicy);
     }
 
-    // --------------------------------------------------------
-    // getAllPolicies
-    // --------------------------------------------------------
-
     @Test
-    public void getAllPolicies_ReturnsMappedDTOList() {
+    void getAllPolicies_ReturnsMappedDTOList() {
         when(policyRepository.findAll()).thenReturn(Arrays.asList(testPolicy));
 
         List<PolicyDTO> result = policyService.getAllPolicies();
@@ -136,7 +110,7 @@ public class PolicyServiceTest {
     }
 
     @Test
-    public void getAllPolicies_WhenEmpty_ReturnsEmptyList() {
+    void getAllPolicies_WhenEmpty_ReturnsEmptyList() {
         when(policyRepository.findAll()).thenReturn(Collections.emptyList());
 
         List<PolicyDTO> result = policyService.getAllPolicies();
@@ -145,12 +119,8 @@ public class PolicyServiceTest {
         assertTrue(result.isEmpty());
     }
 
-    // --------------------------------------------------------
-    // getPolicyById
-    // --------------------------------------------------------
-
     @Test
-    public void getPolicyById_WhenExists_ReturnsPolicyDTO() {
+    void getPolicyById_WhenExists_ReturnsPolicyDTO() {
         when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
 
         PolicyDTO result = policyService.getPolicyById(1L);
@@ -161,21 +131,15 @@ public class PolicyServiceTest {
         assertEquals("Sarah Johnson", result.getPolicyHolderName());
     }
 
-    // LEGACY: expected = X.class parameter on @Test
-    // Migration: assertThrows(ResourceNotFoundException.class, () -> policyService.getPolicyById(99L))
-    @Test(expected = ResourceNotFoundException.class)
-    public void getPolicyById_WhenNotExists_ThrowsResourceNotFoundException() {
+    @Test
+    void getPolicyById_WhenNotExists_ThrowsResourceNotFoundException() {
         when(policyRepository.findById(99L)).thenReturn(Optional.empty());
 
-        policyService.getPolicyById(99L); // Should throw
+        assertThrows(ResourceNotFoundException.class, () -> policyService.getPolicyById(99L));
     }
 
-    // --------------------------------------------------------
-    // createPolicy
-    // --------------------------------------------------------
-
     @Test
-    public void createPolicy_WithValidDTO_SavesPolicyAndReturnsDTO() {
+    void createPolicy_WithValidDTO_SavesPolicyAndReturnsDTO() {
         PolicyDTO createRequest = new PolicyDTO();
         createRequest.setPolicyHolderId(3L);
         createRequest.setCoverageType(Policy.CoverageType.HOME);
@@ -186,9 +150,8 @@ public class PolicyServiceTest {
         createRequest.setCoverageAmount(new BigDecimal("450000.00"));
 
         when(userRepository.findById(3L)).thenReturn(Optional.of(testUser));
-        when(policyRepository.findMaxPolicySequence()).thenReturn(8);  // Next will be KP-000009
+        when(policyRepository.findMaxPolicySequence()).thenReturn(8);
 
-        // Simulate save returning the entity back
         Policy savedPolicy = new Policy();
         savedPolicy.setId(9L);
         savedPolicy.setPolicyNumber("KP-000009");
@@ -214,8 +177,8 @@ public class PolicyServiceTest {
         verify(auditLogRepository, times(1)).save(any(AuditLog.class));
     }
 
-    @Test(expected = ResourceNotFoundException.class)
-    public void createPolicy_WhenPolicyHolderNotFound_ThrowsException() {
+    @Test
+    void createPolicy_WhenPolicyHolderNotFound_ThrowsException() {
         PolicyDTO dto = new PolicyDTO();
         dto.setPolicyHolderId(999L);
         dto.setCoverageType(Policy.CoverageType.AUTO);
@@ -226,30 +189,26 @@ public class PolicyServiceTest {
 
         when(userRepository.findById(999L)).thenReturn(Optional.empty());
 
-        policyService.createPolicy(dto); // Should throw
+        assertThrows(ResourceNotFoundException.class, () -> policyService.createPolicy(dto));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void createPolicy_WhenEffectiveDateAfterExpiration_ThrowsException() {
+    @Test
+    void createPolicy_WhenEffectiveDateAfterExpiration_ThrowsException() {
         PolicyDTO dto = new PolicyDTO();
         dto.setPolicyHolderId(3L);
         dto.setCoverageType(Policy.CoverageType.AUTO);
-        dto.setEffectiveDate(LocalDate.of(2025, 1, 1));   // AFTER expiration
-        dto.setExpirationDate(LocalDate.of(2024, 1, 1)); // BEFORE effective
+        dto.setEffectiveDate(LocalDate.of(2025, 1, 1));
+        dto.setExpirationDate(LocalDate.of(2024, 1, 1));
         dto.setPremium(new BigDecimal("100.00"));
         dto.setDeductible(new BigDecimal("500.00"));
 
         when(userRepository.findById(3L)).thenReturn(Optional.of(testUser));
 
-        policyService.createPolicy(dto); // Should throw
+        assertThrows(IllegalArgumentException.class, () -> policyService.createPolicy(dto));
     }
 
-    // --------------------------------------------------------
-    // updatePolicy
-    // --------------------------------------------------------
-
     @Test
-    public void updatePolicy_StatusChange_WritesAuditLog() {
+    void updatePolicy_StatusChange_WritesAuditLog() {
         PolicyDTO updateRequest = new PolicyDTO();
         updateRequest.setStatus(Policy.PolicyStatus.CANCELLED);
 
@@ -259,29 +218,23 @@ public class PolicyServiceTest {
 
         policyService.updatePolicy(1L, updateRequest);
 
-        // Verify 2 audit log entries: one for status change + one for update
-        // LEGACY: Counting exact audit log invocations — brittle. Migration: use @Spy or event-based approach.
         ArgumentCaptor<AuditLog> auditCaptor = ArgumentCaptor.forClass(AuditLog.class);
         verify(auditLogRepository, times(2)).save(auditCaptor.capture());
 
         List<AuditLog> savedLogs = auditCaptor.getAllValues();
         boolean hasStatusChange = savedLogs.stream()
             .anyMatch(log -> "STATUS_CHANGE".equals(log.getAction()));
-        assertTrue("Expected STATUS_CHANGE audit entry", hasStatusChange);
+        assertTrue(hasStatusChange, "Expected STATUS_CHANGE audit entry");
     }
-
-    @Test(expected = ResourceNotFoundException.class)
-    public void updatePolicy_WhenNotExists_ThrowsException() {
-        when(policyRepository.findById(99L)).thenReturn(Optional.empty());
-        policyService.updatePolicy(99L, new PolicyDTO());
-    }
-
-    // --------------------------------------------------------
-    // deletePolicy (soft cancel)
-    // --------------------------------------------------------
 
     @Test
-    public void deletePolicy_WhenExists_SetsStatusToCancelled() {
+    void updatePolicy_WhenNotExists_ThrowsException() {
+        when(policyRepository.findById(99L)).thenReturn(Optional.empty());
+        assertThrows(ResourceNotFoundException.class, () -> policyService.updatePolicy(99L, new PolicyDTO()));
+    }
+
+    @Test
+    void deletePolicy_WhenExists_SetsStatusToCancelled() {
         when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
         when(policyRepository.save(any(Policy.class))).thenReturn(testPolicy);
         when(auditLogRepository.save(any(AuditLog.class))).thenReturn(new AuditLog());
@@ -294,14 +247,13 @@ public class PolicyServiceTest {
     }
 
     @Test
-    public void deletePolicy_NeverCallsRepositoryDelete() {
+    void deletePolicy_NeverCallsRepositoryDelete() {
         when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
         when(policyRepository.save(any(Policy.class))).thenReturn(testPolicy);
         when(auditLogRepository.save(any(AuditLog.class))).thenReturn(new AuditLog());
 
         policyService.deletePolicy(1L);
 
-        // LEGACY: Verifies soft-delete (status change) vs hard delete
         verify(policyRepository, never()).delete(any(Policy.class));
         verify(policyRepository, never()).deleteById(any());
     }

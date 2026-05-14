@@ -4,7 +4,8 @@ import com.kemper.insurance.model.dto.ApiResponseDTO;
 import com.kemper.insurance.model.dto.LoginRequestDTO;
 import com.kemper.insurance.model.dto.UserDTO;
 import com.kemper.insurance.service.AuthService;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.Map;
 
 /**
@@ -39,7 +40,7 @@ import java.util.Map;
 public class AuthController {
 
     // LEGACY: Log4j 1.x — Migration: SLF4J
-    private static final Logger logger = Logger.getLogger(AuthController.class);
+    private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
     // LEGACY: Field injection — Migration: constructor injection
     @Autowired
@@ -55,7 +56,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponseDTO<Map<String, Object>>> login(
             @Valid @RequestBody LoginRequestDTO loginRequest) {
-        logger.info("Login request received for: " + loginRequest.getEmail());
+        logger.info("Login request received for: " + loginRequest.email());
         Map<String, Object> tokenData = authService.login(loginRequest);
         return ResponseEntity.ok(ApiResponseDTO.success("Login successful", tokenData));
     }
