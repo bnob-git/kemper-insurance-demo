@@ -248,7 +248,7 @@ public class DatabaseUtils {
      */
     public void cleanupTestPolicies() throws SQLException {
         logger.info("DB cleanup: deleting test policies");
-        executeUpdate(DELETE_TEST_POLICIES);
+        executeUpdate(DELETE_TEST_POLICY);
         commit();
     }
 

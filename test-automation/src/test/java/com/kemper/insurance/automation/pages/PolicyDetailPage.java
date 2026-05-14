@@ -453,4 +453,59 @@ public class PolicyDetailPage extends BasePage {
         clickElement(fileClaimFromPolicyButton);
         return new ClaimSubmitPage(driver);
     }
+
+    // ---------------------------------------------------------------
+    // Read-only field checks (Session 4 additions)
+    // ---------------------------------------------------------------
+
+    /**
+     * Returns true if the policy number field is read-only (not editable).
+     */
+    public boolean isPolicyNumberFieldReadOnly() {
+        return !isElementEnabled(policyNumberDisplay) ||
+            "true".equals(getAttributeValue(policyNumberDisplay, "readonly")) ||
+            "true".equals(getAttributeValue(policyNumberDisplay, "aria-readonly"));
+    }
+
+    /**
+     * Returns true if the effective date field is read-only.
+     */
+    public boolean isEffectiveDateFieldReadOnly() {
+        return !isElementEnabled(effectiveDateDisplay) ||
+            "true".equals(getAttributeValue(effectiveDateDisplay, "readonly")) ||
+            "true".equals(getAttributeValue(effectiveDateDisplay, "aria-readonly"));
+    }
+
+    /**
+     * Returns true if the coverage type field is read-only.
+     */
+    public boolean isCoverageTypeFieldReadOnly() {
+        return !isElementEnabled(coverageTypeDisplay) ||
+            "true".equals(getAttributeValue(coverageTypeDisplay, "readonly")) ||
+            "true".equals(getAttributeValue(coverageTypeDisplay, "aria-readonly"));
+    }
+
+    /**
+     * Returns true if a validation error for effective date is displayed.
+     */
+    public boolean isEffectiveDateValidationErrorDisplayed() {
+        By errorLocator = By.cssSelector("[data-testid='effective-date-validation-error']");
+        return isElementVisible(errorLocator);
+    }
+
+    /**
+     * Returns the effective date validation error message text.
+     */
+    public String getEffectiveDateValidationError() {
+        By errorLocator = By.cssSelector("[data-testid='effective-date-validation-error']");
+        return waitForElement(errorLocator).getText().trim();
+    }
+
+    /**
+     * Returns true if a duplicate VIN error is displayed.
+     */
+    public boolean isDuplicateVinErrorDisplayed() {
+        By errorLocator = By.cssSelector("[data-testid='duplicate-vin-error']");
+        return isElementVisible(errorLocator);
+    }
 }

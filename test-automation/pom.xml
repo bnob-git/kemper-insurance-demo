@@ -31,7 +31,7 @@
 
         <!-- Reporting -->
         <extentreports.version>5.1.1</extentreports.version>
-        <extentreports.testng.version>1.3.1</extentreports.testng.version>
+        <extentreports.cucumber.adapter.version>1.14.0</extentreports.cucumber.adapter.version>
 
         <!-- Database -->
         <postgresql.version>42.7.2</postgresql.version>
@@ -136,9 +136,9 @@
             <version>${extentreports.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.aventstack</groupId>
-            <artifactId>extentreports-testng-adapter</artifactId>
-            <version>${extentreports.testng.version}</version>
+            <groupId>tech.grasshopper</groupId>
+            <artifactId>extentreports-cucumber7-adapter</artifactId>
+            <version>${extentreports.cucumber.adapter.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.testng</groupId>
@@ -203,6 +203,7 @@
             <version>12.60.1</version>
             <scope>system</scope>
             <systemPath>${project.basedir}/libs/alm-rest-client-12.60.1.jar</systemPath>
+            <optional>true</optional>
         </dependency>
 
         <!-- ============================================================

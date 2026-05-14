@@ -67,3 +67,40 @@ Feature: Login with Valid Credentials
     And the user clicks the Sign In button
     Then the page title should contain "Kemper Insurance"
     And the current URL should contain "/dashboard"
+
+  # ---------------------------------------------------------------------------
+  # Scenario 6: Adjuster login (Gap: AC-001/AC-003)
+  # ---------------------------------------------------------------------------
+  @regression @adjuster @tc-fr001-004
+  Scenario: Successful login with valid adjuster credentials
+    Given a valid adjuster account exists with email "james.smith@kemper-adjuster.com"
+    When the user enters email "james.smith@kemper-adjuster.com" and password "Adjuster@Secure2024!"
+    And the user clicks the Sign In button
+    Then the user should be redirected to the dashboard
+    And the dashboard should display a welcome message for "James"
+    And the user should see their role as "Adjuster" in the navigation bar
+
+  # ---------------------------------------------------------------------------
+  # Scenario 7: Logout invalidates session (Gap: AC-010)
+  # ---------------------------------------------------------------------------
+  @regression @logout @tc-fr001-022
+  Scenario: Clicking Logout redirects to login page and invalidates session
+    Given a valid agent account exists with email "sarah.johnson@kemper-agent.com"
+    When the user submits the login form with email "sarah.johnson@kemper-agent.com" and password "Agent@Secure2024!"
+    And the user is on the dashboard
+    And the user clicks the Log Out button
+    Then the user should be redirected to the login page
+    And the current URL should contain "/login"
+
+  # ---------------------------------------------------------------------------
+  # Scenario 8: Back button after logout does not restore access (Gap: AC-010)
+  # ---------------------------------------------------------------------------
+  @regression @logout @security @tc-fr001-023
+  Scenario: Browser back button after logout does not restore dashboard access
+    Given a valid agent account exists with email "sarah.johnson@kemper-agent.com"
+    When the user submits the login form with email "sarah.johnson@kemper-agent.com" and password "Agent@Secure2024!"
+    And the user is on the dashboard
+    And the user clicks the Log Out button
+    And the user presses the browser back button
+    Then the user should be redirected to the login page
+    And the user should not see the dashboard content
