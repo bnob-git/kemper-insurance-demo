@@ -1,15 +1,15 @@
-<div class="dashboard-page">
+<div class="dashboard-page" data-testid="dashboard-container">
   <!-- Page Header -->
   <div class="page-header">
     <div class="header-content">
       <div>
         <h1>
           <mat-icon>dashboard</mat-icon>
-          {{ greeting() }}, {{ userName() }}!
+          <span data-testid="welcome-message">{{ greeting() }},</span> <span data-testid="logged-in-user-name">{{ userName() }}</span>!
         </h1>
         <p class="subtitle">Here's an overview of your insurance portfolio.</p>
       </div>
-      <button mat-raised-button color="primary" (click)="submitNewClaim()">
+      <button mat-raised-button color="primary" (click)="submitNewClaim()" data-testid="quick-link-new-claim">
         <mat-icon>add</mat-icon> File New Claim
       </button>
     </div>
@@ -33,7 +33,7 @@
       <mat-card class="stats-card">
         <mat-card-content>
           <mat-icon class="stats-icon success">check_circle</mat-icon>
-          <h3>{{ summaryStats().activePolicies }}</h3>
+          <h3 data-testid="active-policies-count">{{ summaryStats().activePolicies }}</h3>
           <p>Active</p>
         </mat-card-content>
       </mat-card>
@@ -41,7 +41,7 @@
       <mat-card class="stats-card">
         <mat-card-content>
           <mat-icon class="stats-icon info">attach_money</mat-icon>
-          <h3>{{ summaryStats().totalPremium | currency }}</h3>
+          <h3 data-testid="total-premium-amount">{{ summaryStats().totalPremium | currency }}</h3>
           <p>Total Premium</p>
         </mat-card-content>
       </mat-card>
@@ -49,7 +49,7 @@
       <mat-card class="stats-card">
         <mat-card-content>
           <mat-icon class="stats-icon warning">folder_open</mat-icon>
-          <h3>{{ summaryStats().openClaims }}</h3>
+          <h3 data-testid="open-claims-count">{{ summaryStats().openClaims }}</h3>
           <p>Open Claims</p>
         </mat-card-content>
       </mat-card>
@@ -80,7 +80,7 @@
         <mat-card-title>
           <mat-icon>description</mat-icon> Recent Policies
         </mat-card-title>
-        <a class="view-all" (click)="goToPolicies()">View All <mat-icon>arrow_forward</mat-icon></a>
+        <a class="view-all" (click)="goToPolicies()" data-testid="quick-link-view-policies">View All <mat-icon>arrow_forward</mat-icon></a>
       </mat-card-header>
       <mat-card-content>
         @if (!isLoadingPolicies()) {
@@ -150,12 +150,12 @@
 
   <!-- Recent Claims -->
   @if (!isLoadingClaims()) {
-    <mat-card class="content-card claims-summary-card">
+    <mat-card class="content-card claims-summary-card" data-testid="recent-claims-section">
       <mat-card-header>
         <mat-card-title>
           <mat-icon>folder_open</mat-icon> Recent Claims
         </mat-card-title>
-        <a class="view-all" (click)="goToClaims()">View All <mat-icon>arrow_forward</mat-icon></a>
+        <a class="view-all" (click)="goToClaims()" data-testid="quick-link-view-claims">View All <mat-icon>arrow_forward</mat-icon></a>
       </mat-card-header>
       <mat-card-content>
         <div class="claims-list">

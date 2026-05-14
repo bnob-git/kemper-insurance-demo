@@ -3,7 +3,7 @@
   <div class="page-header">
     <div class="header-content">
       <div>
-        <h1><mat-icon>folder_open</mat-icon> My Claims</h1>
+        <h1 data-testid="page-title-claims"><mat-icon>folder_open</mat-icon> My Claims</h1>
         <p class="subtitle">Track and manage your insurance claims.</p>
       </div>
       <div class="header-actions">
@@ -11,7 +11,7 @@
           <mat-button-toggle value="table"><mat-icon>view_list</mat-icon></mat-button-toggle>
           <mat-button-toggle value="cards"><mat-icon>view_module</mat-icon></mat-button-toggle>
         </mat-button-toggle-group>
-        <button mat-raised-button color="primary" (click)="submitNewClaim()">
+        <button mat-raised-button color="primary" (click)="submitNewClaim()" data-testid="file-new-claim-btn">
           <mat-icon>add</mat-icon> File New Claim
         </button>
       </div>
@@ -53,6 +53,7 @@
             placeholder="Search claims by number, description, policy..."
             [ngModel]="searchQuery()"
             (ngModelChange)="searchQuery.set($event)"
+            data-testid="claim-search-input"
           />
         </mat-form-field>
 
@@ -61,6 +62,7 @@
           <mat-select
             [ngModel]="statusFilter()"
             (ngModelChange)="statusFilter.set($event)"
+            data-testid="claim-status-filter"
           >
             <mat-option value="">All Statuses</mat-option>
             @for (status of claimStatuses; track status) {
@@ -82,7 +84,7 @@
           </mat-select>
         </mat-form-field>
 
-        <button mat-stroked-button (click)="clearFilters()">
+        <button mat-stroked-button (click)="clearFilters()" data-testid="clear-claim-filters-btn">
           <mat-icon>clear</mat-icon> Clear
         </button>
       </div>
@@ -101,7 +103,7 @@
     <!-- Table View -->
     @if (viewMode() === 'table' && filteredClaims().length > 0) {
       <mat-card>
-        <table mat-table [dataSource]="filteredClaims()" class="full-width">
+        <table mat-table [dataSource]="filteredClaims()" class="full-width" data-testid="claims-table">
           <ng-container matColumnDef="claimNumber">
             <th mat-header-cell *matHeaderCellDef>Claim #</th>
             <td mat-cell *matCellDef="let c">
@@ -148,7 +150,7 @@
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns" class="clickable-row"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns" class="clickable-row" data-testid="claim-row"></tr>
         </table>
       </mat-card>
     }

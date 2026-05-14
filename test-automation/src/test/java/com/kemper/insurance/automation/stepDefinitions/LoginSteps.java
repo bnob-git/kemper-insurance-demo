@@ -255,13 +255,6 @@ public class LoginSteps {
             "Remaining attempts message should show " + remainingAttempts + " but was: " + attemptsText);
     }
 
-    @And("the user is on the dashboard")
-    public void theUserIsOnTheDashboard() {
-        dashboardPage = new DashboardPage(driver);
-        dashboardPage.waitForDashboardToLoad();
-        Assert.assertTrue(dashboardPage.isDashboardDisplayed());
-    }
-
     // ---------------------------------------------------------------
     // Session 4 additions — Adjuster login, logout, back button, role access
     // ---------------------------------------------------------------

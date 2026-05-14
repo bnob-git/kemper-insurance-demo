@@ -3,12 +3,13 @@
     <mat-card-content>
       <div class="login-header">
         <mat-icon class="logo-icon">shield</mat-icon>
+        <span data-testid="portal-version-label" class="sr-only">v3.0.0</span>
         <h2>Kemper Insurance</h2>
         <p class="subtitle">Agent &amp; Customer Portal</p>
       </div>
 
       @if (errorMessage()) {
-        <div class="error-alert">
+        <div class="error-alert" data-testid="error-banner">
           <mat-icon>error</mat-icon>
           <span>{{ errorMessage() }}</span>
         </div>
@@ -28,9 +29,10 @@
             email
             placeholder="you@example.com"
             #emailField="ngModel"
+            id="email"
           />
           @if (emailField.invalid && emailField.touched) {
-            <mat-error>Please enter a valid email address.</mat-error>
+            <mat-error data-testid="email-validation-msg">Please enter a valid email address.</mat-error>
           }
         </mat-form-field>
 
@@ -47,9 +49,10 @@
             minlength="6"
             placeholder="Enter your password"
             #passwordField="ngModel"
+            id="password"
           />
           @if (passwordField.invalid && passwordField.touched) {
-            <mat-error>Password must be at least 6 characters.</mat-error>
+            <mat-error data-testid="password-validation-msg">Password must be at least 6 characters.</mat-error>
           }
         </mat-form-field>
 
@@ -69,6 +72,7 @@
           [ngModel]="rememberMe()"
           (ngModelChange)="rememberMe.set($event)"
           name="rememberMe"
+          data-testid="remember-me-checkbox"
         >
           Remember my email
         </mat-checkbox>
@@ -78,6 +82,7 @@
           color="primary"
           type="submit"
           class="login-btn full-width"
+          data-testid="login-submit-btn"
           [disabled]="loginForm.invalid || isLoading()"
         >
           @if (isLoading()) {
@@ -91,7 +96,7 @@
       </form>
 
       <div class="forgot-password">
-        <a href="javascript:void(0)">Forgot your password?</a>
+        <a href="javascript:void(0)" data-testid="forgot-password-link">Forgot your password?</a>
       </div>
 
       <mat-divider></mat-divider>

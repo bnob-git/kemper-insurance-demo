@@ -1,18 +1,18 @@
 <div class="claim-submit-page">
   <!-- Page Header -->
   <div class="page-header">
-    <h1><mat-icon>add_circle</mat-icon> File a New Claim</h1>
+    <h1 data-testid="claim-submit-header"><mat-icon>add_circle</mat-icon> File a New Claim</h1>
     <p class="subtitle">Complete the form below to submit an insurance claim.</p>
   </div>
 
   <!-- Success State -->
   @if (submitSuccess()) {
-    <mat-card class="success-card">
+    <mat-card class="success-card" data-testid="claim-submission-success-panel">
       <mat-card-content>
         <mat-icon class="success-icon">check_circle</mat-icon>
         <h2>Claim Submitted Successfully!</h2>
         <p class="lead">
-          Your claim number is: <strong>{{ submittedClaim()!.claimNumber }}</strong>
+          Your claim number is: <strong data-testid="generated-claim-number">{{ submittedClaim()!.claimNumber }}</strong>
         </p>
         <p class="info">
           An adjuster will be assigned to your claim within 24-48 business hours.
@@ -47,7 +47,7 @@
   @if (!submitSuccess()) {
     <mat-stepper linear #stepper>
       <!-- Step 1: Incident Details -->
-      <mat-step [stepControl]="incidentForm" label="Incident Details">
+      <mat-step [stepControl]="incidentForm" label="Incident Details" data-testid="step-indicator-1">
         <form [formGroup]="incidentForm">
           <mat-card>
             <mat-card-header>
@@ -56,7 +56,7 @@
             <mat-card-content>
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Select Policy</mat-label>
-                <mat-select formControlName="policyNumber" (selectionChange)="onPolicySelected()">
+                <mat-select formControlName="policyNumber" (selectionChange)="onPolicySelected()" data-testid="policy-number-select">
                   @for (policy of availablePolicies(); track policy.id) {
                     <mat-option [value]="policy.policyNumber">
                       {{ policy.policyNumber }} - {{ policy.coverageType }} - {{ policy.description }}
@@ -75,7 +75,7 @@
 
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Claimant Name</mat-label>
-                <input matInput formControlName="claimantName" />
+                <input matInput formControlName="claimantName" data-testid="claimant-name-input" />
                 @if (incidentForm.get('claimantName')?.hasError('required')) {
                   <mat-error>Claimant name is required.</mat-error>
                 }
@@ -83,7 +83,7 @@
 
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Date of Loss</mat-label>
-                <input matInput [matDatepicker]="picker" formControlName="dateOfLoss" />
+                <input matInput [matDatepicker]="picker" formControlName="dateOfLoss" data-testid="date-of-loss-input" />
                 <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                 <mat-datepicker #picker></mat-datepicker>
                 @if (incidentForm.get('dateOfLoss')?.hasError('required')) {
@@ -110,7 +110,7 @@
           </mat-card>
 
           <div class="step-actions">
-            <button mat-raised-button color="primary" matStepperNext [disabled]="incidentForm.invalid">
+            <button mat-raised-button color="primary" matStepperNext [disabled]="incidentForm.invalid" data-testid="step1-next-btn">
               Next <mat-icon>arrow_forward</mat-icon>
             </button>
           </div>
@@ -118,7 +118,7 @@
       </mat-step>
 
       <!-- Step 2: Damage & Estimates -->
-      <mat-step [stepControl]="damageForm" label="Damage & Estimates">
+      <mat-step [stepControl]="damageForm" label="Damage & Estimates" data-testid="step-indicator-2">
         <form [formGroup]="damageForm">
           <mat-card>
             <mat-card-header>
@@ -127,7 +127,7 @@
             <mat-card-content>
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Location of Incident</mat-label>
-                <input matInput formControlName="location" placeholder="Address or location description" />
+                <input matInput formControlName="location" placeholder="Address or location description" data-testid="loss-location-address-input" />
                 @if (damageForm.get('location')?.hasError('required')) {
                   <mat-error>Location is required.</mat-error>
                 }
@@ -135,7 +135,7 @@
 
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Estimated Damage Amount ($)</mat-label>
-                <input matInput type="number" formControlName="estimatedAmount" placeholder="0.00" />
+                <input matInput type="number" formControlName="estimatedAmount" placeholder="0.00" data-testid="estimated-damage-amount-input" />
                 @if (damageForm.get('estimatedAmount')?.hasError('required')) {
                   <mat-error>Estimated amount is required.</mat-error>
                 }
@@ -149,7 +149,7 @@
                   Were there any injuries reported?
                 </mat-checkbox>
 
-                <mat-checkbox formControlName="policeReportFiled">
+                <mat-checkbox formControlName="policeReportFiled" data-testid="police-report-filed-checkbox">
                   Was a police report filed?
                 </mat-checkbox>
               </div>
@@ -157,17 +157,17 @@
               @if (damageForm.get('policeReportFiled')?.value) {
                 <mat-form-field appearance="outline" class="full-width">
                   <mat-label>Police Report Number</mat-label>
-                  <input matInput formControlName="policeReportNumber" />
+                  <input matInput formControlName="policeReportNumber" data-testid="police-report-number-input" />
                 </mat-form-field>
               }
             </mat-card-content>
           </mat-card>
 
           <div class="step-actions">
-            <button mat-stroked-button matStepperPrevious>
+            <button mat-stroked-button matStepperPrevious data-testid="step2-back-btn">
               <mat-icon>arrow_back</mat-icon> Back
             </button>
-            <button mat-raised-button color="primary" matStepperNext [disabled]="damageForm.invalid">
+            <button mat-raised-button color="primary" matStepperNext [disabled]="damageForm.invalid" data-testid="step2-next-btn">
               Next <mat-icon>arrow_forward</mat-icon>
             </button>
           </div>
@@ -175,7 +175,7 @@
       </mat-step>
 
       <!-- Step 3: Contact & Review -->
-      <mat-step [stepControl]="contactForm" label="Contact & Review">
+      <mat-step [stepControl]="contactForm" label="Contact & Review" data-testid="step-indicator-3">
         <form [formGroup]="contactForm">
           <mat-card>
             <mat-card-header>
@@ -184,12 +184,12 @@
             <mat-card-content>
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Phone Number</mat-label>
-                <input matInput formControlName="contactPhone" placeholder="(555) 555-0000" />
+                <input matInput formControlName="contactPhone" placeholder="(555) 555-0000" data-testid="claimant-phone-input" />
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Email Address</mat-label>
-                <input matInput type="email" formControlName="contactEmail" />
+                <input matInput type="email" formControlName="contactEmail" data-testid="claimant-email-input" />
                 @if (contactForm.get('contactEmail')?.hasError('email')) {
                   <mat-error>Please enter a valid email address.</mat-error>
                 }
@@ -211,7 +211,7 @@
           </mat-card>
 
           <div class="step-actions">
-            <button mat-stroked-button matStepperPrevious>
+            <button mat-stroked-button matStepperPrevious data-testid="step3-back-btn">
               <mat-icon>arrow_back</mat-icon> Back
             </button>
             <button
@@ -219,6 +219,7 @@
               color="primary"
               (click)="submitClaim()"
               [disabled]="isSubmitting() || contactForm.invalid"
+              data-testid="submit-claim-btn"
             >
               @if (isSubmitting()) {
                 <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
