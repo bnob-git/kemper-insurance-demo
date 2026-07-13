@@ -30,6 +30,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -304,6 +305,24 @@ public class UserServiceTest {
     }
 
     @Test
+    public void updateUser_UpdatesAllProfileFields() {
+        UserDTO request = new UserDTO();
+        request.setFirstName("New");
+        request.setLastName("Name");
+        request.setAgentCode("AG-9000");
+        request.setRole(User.Role.ADMIN);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
+
+        UserDTO result = userService.updateUser(1L, request);
+
+        assertEquals("New", result.getFirstName());
+        assertEquals("Name", result.getLastName());
+        assertEquals("AG-9000", result.getAgentCode());
+        assertEquals(User.Role.ADMIN, result.getRole());
+    }
+
+    @Test
     public void updateUser_WithWeakNewPassword_ThrowsIllegalArgument() {
         UserDTO request = new UserDTO();
         request.setPassword("weak");
@@ -347,5 +366,30 @@ public class UserServiceTest {
     public void deactivateUser_WhenMissing_ThrowsResourceNotFound() {
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
         userService.deactivateUser(99L);
+    }
+
+    @Test
+    public void deactivateUser_AuditFailureDoesNotFailOperation() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
+        doThrow(new RuntimeException("audit unavailable"))
+            .when(auditLogRepository).save(any(AuditLog.class));
+
+        userService.deactivateUser(1L);
+
+        assertFalse(existingUser.isActive());
+    }
+
+    @Test
+    public void deactivateUser_WithoutAuthentication_AuditsAsSystem() {
+        SecurityContextHolder.clearContext();
+        when(userRepository.findById(1L)).thenReturn(Optional.of(existingUser));
+        when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
+
+        userService.deactivateUser(1L);
+
+        ArgumentCaptor<AuditLog> auditLog = ArgumentCaptor.forClass(AuditLog.class);
+        verify(auditLogRepository).save(auditLog.capture());
+        assertEquals("system", auditLog.getValue().getPerformedBy());
     }
 }

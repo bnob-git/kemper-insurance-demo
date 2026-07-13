@@ -1,6 +1,7 @@
 package com.kemper.insurance.model.entity;
 
 import org.junit.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -108,5 +109,19 @@ public class UserTest {
         assertTrue(s.contains("42"));
         assertTrue(s.contains("x@y.com"));
         assertTrue(s.contains("ADMIN"));
+    }
+
+    @Test
+    public void lifecycleCallbacks_SetCreationAndUpdateTimestamps() {
+        User user = new User();
+
+        ReflectionTestUtils.invokeMethod(user, "onCreate");
+        LocalDateTime createdAt = user.getCreatedAt();
+        LocalDateTime firstUpdatedAt = user.getUpdatedAt();
+        ReflectionTestUtils.invokeMethod(user, "onUpdate");
+
+        assertNotNull(createdAt);
+        assertNotNull(firstUpdatedAt);
+        assertNotNull(user.getUpdatedAt());
     }
 }

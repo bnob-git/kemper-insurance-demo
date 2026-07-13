@@ -1,6 +1,7 @@
 package com.kemper.insurance.model.entity;
 
 import org.junit.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -106,5 +107,17 @@ public class ClaimTest {
         assertTrue(s.contains("7"));
         assertTrue(s.contains("CL-000007"));
         assertTrue(s.contains("IN_REVIEW"));
+    }
+
+    @Test
+    public void lifecycleCallbacks_DefaultDatesAndUpdateTimestamp() {
+        Claim claim = new Claim();
+
+        ReflectionTestUtils.invokeMethod(claim, "onCreate");
+        ReflectionTestUtils.invokeMethod(claim, "onUpdate");
+
+        assertEquals(LocalDate.now(), claim.getReportedDate());
+        assertNotNull(claim.getCreatedAt());
+        assertNotNull(claim.getUpdatedAt());
     }
 }

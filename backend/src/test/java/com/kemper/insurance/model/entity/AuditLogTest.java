@@ -1,6 +1,7 @@
 package com.kemper.insurance.model.entity;
 
 import org.junit.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 
@@ -40,6 +41,15 @@ public class AuditLogTest {
         assertEquals("admin@kemper.com",   log.getPerformedBy());
         assertEquals("Created KP-000001",  log.getDetails());
         assertNotNull("Constructor must set timestamp", log.getTimestamp());
+    }
+
+    @Test
+    public void onCreate_DefaultsMissingTimestamp() {
+        AuditLog log = new AuditLog();
+
+        ReflectionTestUtils.invokeMethod(log, "onCreate");
+
+        assertNotNull(log.getTimestamp());
     }
 
     @Test

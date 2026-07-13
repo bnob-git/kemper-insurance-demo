@@ -1,6 +1,7 @@
 package com.kemper.insurance.model.entity;
 
 import org.junit.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -143,5 +144,16 @@ public class PolicyTest {
         assertTrue(s.contains("KP-000042"));
         assertTrue(s.contains("AUTO"));
         assertTrue(s.contains("ACTIVE"));
+    }
+
+    @Test
+    public void lifecycleCallbacks_SetCreationAndUpdateTimestamps() {
+        Policy policy = new Policy();
+
+        ReflectionTestUtils.invokeMethod(policy, "onCreate");
+        ReflectionTestUtils.invokeMethod(policy, "onUpdate");
+
+        assertNotNull(policy.getCreatedAt());
+        assertNotNull(policy.getUpdatedAt());
     }
 }

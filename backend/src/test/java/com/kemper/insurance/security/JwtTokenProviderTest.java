@@ -145,6 +145,15 @@ public class JwtTokenProviderTest {
         assertFalse(jwtTokenProvider.validateToken(expired));
     }
 
+    @Test
+    public void validateToken_WithUnsignedToken_ReturnsFalse() {
+        String unsigned = Jwts.builder()
+            .setSubject("a@b.com")
+            .compact();
+
+        assertFalse(jwtTokenProvider.validateToken(unsigned));
+    }
+
     // --------------------------------------------------------
     // isTokenExpired
     // --------------------------------------------------------
