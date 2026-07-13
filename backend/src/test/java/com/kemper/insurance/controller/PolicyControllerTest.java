@@ -244,4 +244,18 @@ public class PolicyControllerTest {
 
         verify(policyService, times(1)).deletePolicy(1L);
     }
+
+    @Test
+    public void getClaimsForPolicy_VerifiesPolicyAndReturnsClaims() throws Exception {
+        when(policyService.getPolicyById(1L)).thenReturn(testPolicyDTO);
+        when(claimService.getClaimsByPolicy(1L)).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/api/policies/1/claims"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.success", is(true)))
+               .andExpect(jsonPath("$.data", hasSize(0)));
+
+        verify(policyService).getPolicyById(1L);
+        verify(claimService).getClaimsByPolicy(1L);
+    }
 }

@@ -119,6 +119,16 @@ public class ClaimControllerTest {
     }
 
     @Test
+    public void getAllClaims_WithBlankAdjuster_DelegatesToAllClaims() throws Exception {
+        when(claimService.getAllClaims()).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/api/claims").param("adjuster", "   "))
+               .andExpect(status().isOk());
+
+        verify(claimService).getAllClaims();
+    }
+
+    @Test
     public void getAllClaims_WhenEmpty_ReturnsEmptyList() throws Exception {
         when(claimService.getAllClaims()).thenReturn(Collections.emptyList());
 

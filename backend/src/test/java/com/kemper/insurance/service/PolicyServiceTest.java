@@ -31,6 +31,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -304,5 +305,145 @@ public class PolicyServiceTest {
         // LEGACY: Verifies soft-delete (status change) vs hard delete
         verify(policyRepository, never()).delete(any(Policy.class));
         verify(policyRepository, never()).deleteById(any());
+    }
+
+    @Test
+    public void getPolicyByNumber_WhenExists_ReturnsPolicy() {
+        when(policyRepository.findByPolicyNumber("KP-000001"))
+            .thenReturn(Optional.of(testPolicy));
+
+        PolicyDTO result = policyService.getPolicyByNumber("KP-000001");
+
+        assertEquals(Long.valueOf(1L), result.getId());
+    }
+
+    @Test(expected = ResourceNotFoundException.class)
+    public void getPolicyByNumber_WhenMissing_ThrowsException() {
+        when(policyRepository.findByPolicyNumber("KP-999999")).thenReturn(Optional.empty());
+
+        policyService.getPolicyByNumber("KP-999999");
+    }
+
+    @Test
+    public void getPoliciesByHolder_ReturnsMappedPolicies() {
+        when(policyRepository.findByPolicyHolderId(3L))
+            .thenReturn(Collections.singletonList(testPolicy));
+
+        List<PolicyDTO> result = policyService.getPoliciesByHolder(3L);
+
+        assertEquals(1, result.size());
+        assertEquals("KP-000001", result.get(0).getPolicyNumber());
+    }
+
+    @Test
+    public void getPoliciesExpiringWithinDays_UsesRequestedWindow() {
+        when(policyRepository.findExpiringBetween(any(LocalDate.class), any(LocalDate.class)))
+            .thenReturn(Collections.singletonList(testPolicy));
+
+        List<PolicyDTO> result = policyService.getPoliciesExpiringWithinDays(30);
+
+        ArgumentCaptor<LocalDate> start = ArgumentCaptor.forClass(LocalDate.class);
+        ArgumentCaptor<LocalDate> end = ArgumentCaptor.forClass(LocalDate.class);
+        verify(policyRepository).findExpiringBetween(start.capture(), end.capture());
+        assertEquals(LocalDate.now(), start.getValue());
+        assertEquals(LocalDate.now().plusDays(30), end.getValue());
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    public void createPolicy_WithNoExistingPolicies_GeneratesFirstNumber() {
+        PolicyDTO dto = new PolicyDTO();
+        dto.setPolicyHolderId(3L);
+        dto.setCoverageType(Policy.CoverageType.AUTO);
+        dto.setEffectiveDate(LocalDate.of(2026, 1, 1));
+        dto.setExpirationDate(LocalDate.of(2027, 1, 1));
+        dto.setPremium(new BigDecimal("120.00"));
+        dto.setDeductible(new BigDecimal("500.00"));
+        when(userRepository.findById(3L)).thenReturn(Optional.of(testUser));
+        when(policyRepository.findMaxPolicySequence()).thenReturn(null);
+        when(policyRepository.save(any(Policy.class))).thenAnswer(invocation -> {
+            Policy saved = invocation.getArgument(0);
+            saved.setId(10L);
+            return saved;
+        });
+
+        PolicyDTO result = policyService.createPolicy(dto);
+
+        assertEquals("KP-000001", result.getPolicyNumber());
+        assertEquals(Policy.PolicyStatus.PENDING, result.getStatus());
+    }
+
+    @Test
+    public void createPolicy_AuditFailureDoesNotFailBusinessOperation() {
+        PolicyDTO dto = new PolicyDTO();
+        dto.setPolicyHolderId(3L);
+        dto.setCoverageType(Policy.CoverageType.AUTO);
+        dto.setEffectiveDate(LocalDate.of(2026, 1, 1));
+        dto.setExpirationDate(LocalDate.of(2027, 1, 1));
+        when(userRepository.findById(3L)).thenReturn(Optional.of(testUser));
+        when(policyRepository.findMaxPolicySequence()).thenReturn(1);
+        when(policyRepository.save(any(Policy.class))).thenAnswer(invocation -> {
+            Policy saved = invocation.getArgument(0);
+            saved.setId(2L);
+            return saved;
+        });
+        doThrow(new RuntimeException("audit unavailable"))
+            .when(auditLogRepository).save(any(AuditLog.class));
+
+        assertNotNull(policyService.createPolicy(dto));
+    }
+
+    @Test
+    public void updatePolicy_AllMutableFields_AreApplied() {
+        PolicyDTO dto = new PolicyDTO();
+        dto.setCoverageType(Policy.CoverageType.COMMERCIAL);
+        dto.setEffectiveDate(LocalDate.of(2024, 1, 1));
+        dto.setExpirationDate(LocalDate.of(2026, 1, 1));
+        dto.setPremium(new BigDecimal("999.00"));
+        dto.setDeductible(new BigDecimal("2500.00"));
+        dto.setCoverageAmount(new BigDecimal("750000.00"));
+        dto.setNotes("Updated notes");
+        when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
+        when(policyRepository.save(any(Policy.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        PolicyDTO result = policyService.updatePolicy(1L, dto);
+
+        assertEquals(Policy.CoverageType.COMMERCIAL, result.getCoverageType());
+        assertEquals(LocalDate.of(2024, 1, 1), result.getEffectiveDate());
+        assertEquals(LocalDate.of(2026, 1, 1), result.getExpirationDate());
+        assertEquals(new BigDecimal("999.00"), result.getPremium());
+        assertEquals(new BigDecimal("2500.00"), result.getDeductible());
+        assertEquals(new BigDecimal("750000.00"), result.getCoverageAmount());
+        assertEquals("Updated notes", result.getNotes());
+        verify(auditLogRepository, times(1)).save(any(AuditLog.class));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updatePolicy_WithInvalidResultingDateRange_ThrowsException() {
+        PolicyDTO dto = new PolicyDTO();
+        dto.setEffectiveDate(testPolicy.getExpirationDate().plusDays(1));
+        when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
+
+        policyService.updatePolicy(1L, dto);
+    }
+
+    @Test(expected = ResourceNotFoundException.class)
+    public void deletePolicy_WhenMissing_ThrowsException() {
+        when(policyRepository.findById(99L)).thenReturn(Optional.empty());
+
+        policyService.deletePolicy(99L);
+    }
+
+    @Test
+    public void deletePolicy_WithoutAuthenticatedUser_AuditsAsSystem() {
+        SecurityContextHolder.clearContext();
+        when(policyRepository.findById(1L)).thenReturn(Optional.of(testPolicy));
+        when(policyRepository.save(any(Policy.class))).thenReturn(testPolicy);
+
+        policyService.deletePolicy(1L);
+
+        ArgumentCaptor<AuditLog> auditLog = ArgumentCaptor.forClass(AuditLog.class);
+        verify(auditLogRepository).save(auditLog.capture());
+        assertEquals("system", auditLog.getValue().getPerformedBy());
     }
 }

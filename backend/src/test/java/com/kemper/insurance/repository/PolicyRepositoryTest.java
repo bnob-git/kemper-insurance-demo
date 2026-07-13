@@ -7,6 +7,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
@@ -158,6 +160,16 @@ public class PolicyRepositoryTest {
         result.forEach(p -> assertEquals(savedUser.getId(), p.getPolicyHolder().getId()));
     }
 
+    @Test
+    public void findByPolicyHolder_ReturnsOnlyHolderPolicies() {
+        policyRepository.save(buildTestPolicy("KP-HOLDER1", Policy.PolicyStatus.ACTIVE));
+
+        List<Policy> result = policyRepository.findByPolicyHolder(savedUser);
+
+        assertEquals(1, result.size());
+        assertEquals("KP-HOLDER1", result.get(0).getPolicyNumber());
+    }
+
     // --------------------------------------------------------
     // findByStatus
     // --------------------------------------------------------
@@ -175,6 +187,55 @@ public class PolicyRepositoryTest {
         assertTrue(active.size() >= 2);
         assertTrue(pending.size() >= 1);
         active.forEach(p -> assertEquals(Policy.PolicyStatus.ACTIVE, p.getStatus()));
+    }
+
+    @Test
+    public void findByCoverageType_ReturnsMatchingPolicies() {
+        policyRepository.save(buildTestPolicy("KP-AUTO1", Policy.PolicyStatus.ACTIVE));
+        Policy home = buildTestPolicy("KP-HOME1", Policy.PolicyStatus.ACTIVE);
+        home.setCoverageType(Policy.CoverageType.HOME);
+        policyRepository.save(home);
+
+        List<Policy> result = policyRepository.findByCoverageType(Policy.CoverageType.HOME);
+
+        assertEquals(1, result.size());
+        assertEquals("KP-HOME1", result.get(0).getPolicyNumber());
+    }
+
+    @Test
+    public void findByStatus_WithPageable_ReturnsRequestedPage() {
+        policyRepository.save(buildTestPolicy("KP-PAGE1", Policy.PolicyStatus.ACTIVE));
+        policyRepository.save(buildTestPolicy("KP-PAGE2", Policy.PolicyStatus.ACTIVE));
+
+        Page<Policy> result =
+            policyRepository.findByStatus(Policy.PolicyStatus.ACTIVE, PageRequest.of(0, 1));
+
+        assertEquals(2, result.getTotalElements());
+        assertEquals(1, result.getContent().size());
+    }
+
+    @Test
+    public void aggregateQueries_CountByStatusAndCoverageType() {
+        policyRepository.save(buildTestPolicy("KP-AGG1", Policy.PolicyStatus.ACTIVE));
+        Policy home = buildTestPolicy("KP-AGG2", Policy.PolicyStatus.PENDING);
+        home.setCoverageType(Policy.CoverageType.HOME);
+        policyRepository.save(home);
+
+        List<Object[]> statusCounts = policyRepository.countByStatus();
+        List<Object[]> coverageCounts = policyRepository.countByCoverageType();
+
+        assertTrue(statusCounts.stream().anyMatch(row ->
+            row[0] == Policy.PolicyStatus.ACTIVE && ((Long) row[1]) == 1L));
+        assertTrue(coverageCounts.stream().anyMatch(row ->
+            row[0] == Policy.CoverageType.HOME && ((Long) row[1]) == 1L));
+    }
+
+    @Test
+    public void findMaxPolicySequence_ReturnsHighestNumericSuffix() {
+        policyRepository.save(buildTestPolicy("KP-000123", Policy.PolicyStatus.ACTIVE));
+        policyRepository.save(buildTestPolicy("KP-000450", Policy.PolicyStatus.ACTIVE));
+
+        assertEquals(Integer.valueOf(450), policyRepository.findMaxPolicySequence());
     }
 
     // --------------------------------------------------------
