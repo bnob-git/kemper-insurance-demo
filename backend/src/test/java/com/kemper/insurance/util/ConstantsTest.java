@@ -1,0 +1,69 @@
+package com.kemper.insurance.util;
+
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+
+/**
+ * Unit tests pinning key {@link Constants} values that other components rely on
+ * (JWT expiry, password policy, role names, number formats).
+ *
+ * LEGACY: JUnit 4 patterns.
+ */
+public class ConstantsTest {
+
+    @Test
+    public void apiPaths_HaveExpectedValues() {
+        assertEquals("/api", Constants.API_BASE_PATH);
+        assertEquals("/api/auth", Constants.API_AUTH_PATH);
+        assertEquals("/api/policies", Constants.API_POLICY_PATH);
+        assertEquals("/api/claims", Constants.API_CLAIM_PATH);
+        assertEquals("/api/users", Constants.API_USER_PATH);
+        assertEquals("/api/dashboard", Constants.API_DASH_PATH);
+    }
+
+    @Test
+    public void jwtConstants_HaveExpectedValues() {
+        assertEquals("Authorization", Constants.JWT_HEADER);
+        assertEquals("Bearer ", Constants.JWT_BEARER_PREFIX);
+        assertEquals("kemper-insurance", Constants.JWT_ISSUER);
+        assertEquals(86_400_000L, Constants.DEFAULT_JWT_EXPIRY_MS);
+    }
+
+    @Test
+    public void numberFormatConstants_HaveExpectedValues() {
+        assertEquals("KP-", Constants.POLICY_NUMBER_PREFIX);
+        assertEquals(6, Constants.POLICY_NUMBER_PAD_LEN);
+        assertEquals("CL-", Constants.CLAIM_NUMBER_PREFIX);
+        assertEquals(6, Constants.CLAIM_NUMBER_PAD_LEN);
+    }
+
+    @Test
+    public void securityConstants_HaveExpectedValues() {
+        assertEquals(8, Constants.MIN_PASSWORD_LENGTH);
+        assertEquals(5, Constants.MAX_LOGIN_ATTEMPTS);
+        assertEquals("ROLE_ADMIN", Constants.ROLE_ADMIN);
+        assertEquals("ROLE_AGENT", Constants.ROLE_AGENT);
+        assertEquals("ROLE_CUSTOMER", Constants.ROLE_CUSTOMER);
+    }
+
+    @Test
+    public void auditAndEntityConstants_HaveExpectedValues() {
+        assertEquals("CREATE", Constants.AUDIT_ACTION_CREATE);
+        assertEquals("UPDATE", Constants.AUDIT_ACTION_UPDATE);
+        assertEquals("DELETE", Constants.AUDIT_ACTION_DELETE);
+        assertEquals("STATUS_CHANGE", Constants.AUDIT_ACTION_STATUS_CHANGE);
+        assertEquals("LOGIN", Constants.AUDIT_ACTION_LOGIN);
+        assertEquals("LOGOUT", Constants.AUDIT_ACTION_LOGOUT);
+        assertEquals("Policy", Constants.ENTITY_POLICY);
+        assertEquals("Claim", Constants.ENTITY_CLAIM);
+        assertEquals("User", Constants.ENTITY_USER);
+    }
+
+    @Test
+    public void dateFormatConstants_HaveExpectedValues() {
+        assertEquals("yyyy-MM-dd", Constants.DATE_FORMAT);
+        assertEquals("yyyy-MM-dd'T'HH:mm:ss", Constants.DATETIME_FORMAT);
+        assertEquals("yyyy-MM-dd'T'HH:mm:ss.SSS", Constants.DATETIME_FORMAT_FULL);
+    }
+}
