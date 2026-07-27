@@ -305,4 +305,77 @@ public class PolicyServiceTest {
         verify(policyRepository, never()).delete(any(Policy.class));
         verify(policyRepository, never()).deleteById(any());
     }
+
+    // --------------------------------------------------------
+    // getPolicyByNumber
+    // --------------------------------------------------------
+
+    @Test
+    public void getPolicyByNumber_WhenExists_ReturnsPolicyDTO() {
+        when(policyRepository.findByPolicyNumber("KP-000001")).thenReturn(Optional.of(testPolicy));
+
+        PolicyDTO result = policyService.getPolicyByNumber("KP-000001");
+
+        assertNotNull(result);
+        assertEquals("KP-000001", result.getPolicyNumber());
+        assertEquals(Long.valueOf(3L), result.getPolicyHolderId());
+    }
+
+    @Test(expected = ResourceNotFoundException.class)
+    public void getPolicyByNumber_WhenNotExists_ThrowsResourceNotFoundException() {
+        when(policyRepository.findByPolicyNumber("KP-999999")).thenReturn(Optional.empty());
+
+        policyService.getPolicyByNumber("KP-999999");
+    }
+
+    // --------------------------------------------------------
+    // getPoliciesByHolder
+    // --------------------------------------------------------
+
+    @Test
+    public void getPoliciesByHolder_ReturnsMappedDTOList() {
+        when(policyRepository.findByPolicyHolderId(3L)).thenReturn(Arrays.asList(testPolicy));
+
+        List<PolicyDTO> result = policyService.getPoliciesByHolder(3L);
+
+        assertEquals(1, result.size());
+        assertEquals("Sarah Johnson", result.get(0).getPolicyHolderName());
+    }
+
+    @Test
+    public void getPoliciesByHolder_WhenHolderHasNoPolicies_ReturnsEmptyList() {
+        when(policyRepository.findByPolicyHolderId(99L)).thenReturn(Collections.emptyList());
+
+        assertTrue(policyService.getPoliciesByHolder(99L).isEmpty());
+    }
+
+    // --------------------------------------------------------
+    // getPoliciesExpiringWithinDays
+    // --------------------------------------------------------
+
+    @Test
+    public void getPoliciesExpiringWithinDays_QueriesTodayThroughWindowEnd() {
+        when(policyRepository.findExpiringBetween(any(LocalDate.class), any(LocalDate.class)))
+            .thenReturn(Arrays.asList(testPolicy));
+
+        List<PolicyDTO> result = policyService.getPoliciesExpiringWithinDays(30);
+
+        assertEquals(1, result.size());
+
+        ArgumentCaptor<LocalDate> startCaptor = ArgumentCaptor.forClass(LocalDate.class);
+        ArgumentCaptor<LocalDate> endCaptor = ArgumentCaptor.forClass(LocalDate.class);
+        verify(policyRepository).findExpiringBetween(startCaptor.capture(), endCaptor.capture());
+        assertEquals(LocalDate.now(), startCaptor.getValue());
+        assertEquals(LocalDate.now().plusDays(30), endCaptor.getValue());
+    }
+
+    @Test
+    public void getPoliciesExpiringWithinDays_WithZeroDays_UsesTodayForBothBounds() {
+        when(policyRepository.findExpiringBetween(any(LocalDate.class), any(LocalDate.class)))
+            .thenReturn(Collections.emptyList());
+
+        assertTrue(policyService.getPoliciesExpiringWithinDays(0).isEmpty());
+
+        verify(policyRepository).findExpiringBetween(LocalDate.now(), LocalDate.now());
+    }
 }

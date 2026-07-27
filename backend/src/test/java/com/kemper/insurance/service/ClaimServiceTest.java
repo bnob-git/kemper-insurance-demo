@@ -12,6 +12,7 @@ import com.kemper.insurance.repository.PolicyRepository;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -31,6 +32,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -263,5 +266,159 @@ public class ClaimServiceTest {
         updateRequest.setStatus(Claim.ClaimStatus.APPROVED); // Can't reverse DENIED -> APPROVED
 
         claimService.updateClaim(1L, updateRequest); // Should throw
+    }
+
+    @Test
+    public void updateClaim_ValidTransition_InReviewToApproved_Succeeds() {
+        testClaim.setStatus(Claim.ClaimStatus.IN_REVIEW);
+        when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
+        when(claimRepository.save(any(Claim.class))).thenAnswer(i -> i.getArgument(0));
+
+        ClaimDTO updateRequest = new ClaimDTO();
+        updateRequest.setStatus(Claim.ClaimStatus.APPROVED);
+        updateRequest.setEstimatedAmount(new BigDecimal("4200.00"));
+
+        ClaimDTO result = claimService.updateClaim(1L, updateRequest);
+
+        assertEquals(Claim.ClaimStatus.APPROVED, result.getStatus());
+        assertEquals(new BigDecimal("4200.00"), result.getEstimatedAmount());
+    }
+
+    @Test
+    public void updateClaim_ValidTransition_InReviewToDenied_RecordsDenialReason() {
+        testClaim.setStatus(Claim.ClaimStatus.IN_REVIEW);
+        when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
+        when(claimRepository.save(any(Claim.class))).thenAnswer(i -> i.getArgument(0));
+
+        ClaimDTO updateRequest = new ClaimDTO();
+        updateRequest.setStatus(Claim.ClaimStatus.DENIED);
+        updateRequest.setDenialReason("Damage predates policy inception");
+
+        ClaimDTO result = claimService.updateClaim(1L, updateRequest);
+
+        assertEquals(Claim.ClaimStatus.DENIED, result.getStatus());
+        assertEquals("Damage predates policy inception", result.getDenialReason());
+    }
+
+    @Test
+    public void updateClaim_ValidTransition_ApprovedToSettled_RecordsSettledAmount() {
+        testClaim.setStatus(Claim.ClaimStatus.APPROVED);
+        when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
+        when(claimRepository.save(any(Claim.class))).thenAnswer(i -> i.getArgument(0));
+
+        ClaimDTO updateRequest = new ClaimDTO();
+        updateRequest.setStatus(Claim.ClaimStatus.SETTLED);
+        updateRequest.setSettledAmount(new BigDecimal("3800.00"));
+
+        ClaimDTO result = claimService.updateClaim(1L, updateRequest);
+
+        assertEquals(Claim.ClaimStatus.SETTLED, result.getStatus());
+        assertEquals(new BigDecimal("3800.00"), result.getSettledAmount());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updateClaim_FromTerminalSettledStatus_ThrowsException() {
+        testClaim.setStatus(Claim.ClaimStatus.SETTLED);
+        when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
+
+        ClaimDTO updateRequest = new ClaimDTO();
+        updateRequest.setStatus(Claim.ClaimStatus.IN_REVIEW);
+
+        claimService.updateClaim(1L, updateRequest);
+    }
+
+    @Test
+    public void updateClaim_WithSameStatus_SkipsTransitionValidation() {
+        testClaim.setStatus(Claim.ClaimStatus.SETTLED);
+        when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
+        when(claimRepository.save(any(Claim.class))).thenAnswer(i -> i.getArgument(0));
+
+        ClaimDTO updateRequest = new ClaimDTO();
+        updateRequest.setStatus(Claim.ClaimStatus.SETTLED);
+        updateRequest.setIncidentType("Collision");
+
+        ClaimDTO result = claimService.updateClaim(1L, updateRequest);
+
+        assertEquals(Claim.ClaimStatus.SETTLED, result.getStatus());
+        assertEquals("Collision", result.getIncidentType());
+    }
+
+    @Test
+    public void updateClaim_WithOnlyNullFields_LeavesClaimUnchanged() {
+        String originalDescription = testClaim.getDescription();
+        when(claimRepository.findById(1L)).thenReturn(Optional.of(testClaim));
+        when(claimRepository.save(any(Claim.class))).thenAnswer(i -> i.getArgument(0));
+
+        ClaimDTO result = claimService.updateClaim(1L, new ClaimDTO());
+
+        assertEquals(originalDescription, result.getDescription());
+        verify(claimRepository, times(1)).save(any(Claim.class));
+    }
+
+    @Test(expected = ResourceNotFoundException.class)
+    public void updateClaim_WhenNotExists_ThrowsResourceNotFound() {
+        when(claimRepository.findById(99L)).thenReturn(Optional.empty());
+
+        claimService.updateClaim(99L, new ClaimDTO());
+    }
+
+    // --------------------------------------------------------
+    // getClaimsByPolicy / getClaimsByStatus / getOpenClaimsForAdjuster
+    // --------------------------------------------------------
+
+    @Test
+    public void getClaimsByPolicy_ReturnsMappedDTOList() {
+        when(claimRepository.findByPolicyId(1L)).thenReturn(Arrays.asList(testClaim));
+
+        List<ClaimDTO> result = claimService.getClaimsByPolicy(1L);
+
+        assertEquals(1, result.size());
+        assertEquals(testClaim.getClaimNumber(), result.get(0).getClaimNumber());
+    }
+
+    @Test
+    public void getClaimsByPolicy_WhenPolicyHasNoClaims_ReturnsEmptyList() {
+        when(claimRepository.findByPolicyId(99L)).thenReturn(Collections.emptyList());
+
+        assertTrue(claimService.getClaimsByPolicy(99L).isEmpty());
+    }
+
+    @Test
+    public void getClaimsByStatus_DelegatesToRepositoryWithStatus() {
+        when(claimRepository.findByStatus(Claim.ClaimStatus.OPEN)).thenReturn(Arrays.asList(testClaim));
+
+        List<ClaimDTO> result = claimService.getClaimsByStatus(Claim.ClaimStatus.OPEN);
+
+        assertEquals(1, result.size());
+        verify(claimRepository, times(1)).findByStatus(Claim.ClaimStatus.OPEN);
+    }
+
+    @Test
+    public void getOpenClaimsForAdjuster_QueriesOnlyActiveStatuses() {
+        when(claimRepository.findByAssignedAdjusterAndStatusIn(
+                eq("Patricia Williams"), anyList()))
+            .thenReturn(Arrays.asList(testClaim));
+
+        List<ClaimDTO> result = claimService.getOpenClaimsForAdjuster("Patricia Williams");
+
+        assertEquals(1, result.size());
+
+        ArgumentCaptor<List<Claim.ClaimStatus>> statusCaptor = ArgumentCaptor.forClass(List.class);
+        verify(claimRepository).findByAssignedAdjusterAndStatusIn(
+            eq("Patricia Williams"), statusCaptor.capture());
+        List<Claim.ClaimStatus> statuses = statusCaptor.getValue();
+        assertEquals(3, statuses.size());
+        assertTrue(statuses.contains(Claim.ClaimStatus.OPEN));
+        assertTrue(statuses.contains(Claim.ClaimStatus.IN_REVIEW));
+        assertTrue(statuses.contains(Claim.ClaimStatus.APPROVED));
+        assertTrue(!statuses.contains(Claim.ClaimStatus.SETTLED));
+    }
+
+    @Test
+    public void getOpenClaimsForAdjuster_WhenNoAssignments_ReturnsEmptyList() {
+        when(claimRepository.findByAssignedAdjusterAndStatusIn(eq("Unassigned"), anyList()))
+            .thenReturn(Collections.emptyList());
+
+        assertTrue(claimService.getOpenClaimsForAdjuster("Unassigned").isEmpty());
     }
 }
