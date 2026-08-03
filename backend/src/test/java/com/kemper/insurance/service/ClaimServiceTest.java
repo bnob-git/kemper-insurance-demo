@@ -12,6 +12,7 @@ import com.kemper.insurance.repository.PolicyRepository;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -31,6 +32,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -154,6 +157,76 @@ public class ClaimServiceTest {
     public void getClaimById_WhenNotExists_ThrowsException() {
         when(claimRepository.findById(99L)).thenReturn(Optional.empty());
         claimService.getClaimById(99L);
+    }
+
+    // --------------------------------------------------------
+    // getClaimsByPolicy / getClaimsByStatus / getOpenClaimsForAdjuster
+    // --------------------------------------------------------
+
+    @Test
+    public void getClaimsByPolicy_ReturnsMappedDTOList() {
+        when(claimRepository.findByPolicyId(1L)).thenReturn(Arrays.asList(testClaim));
+
+        List<ClaimDTO> result = claimService.getClaimsByPolicy(1L);
+
+        assertEquals(1, result.size());
+        assertEquals("CL-000001", result.get(0).getClaimNumber());
+        assertEquals(Long.valueOf(1L), result.get(0).getPolicyId());
+        verify(claimRepository, times(1)).findByPolicyId(1L);
+    }
+
+    @Test
+    public void getClaimsByPolicy_WhenNoClaims_ReturnsEmptyList() {
+        when(claimRepository.findByPolicyId(99L)).thenReturn(Collections.emptyList());
+
+        assertTrue(claimService.getClaimsByPolicy(99L).isEmpty());
+    }
+
+    @Test
+    public void getClaimsByStatus_DelegatesToRepositoryWithStatus() {
+        when(claimRepository.findByStatus(Claim.ClaimStatus.OPEN))
+            .thenReturn(Arrays.asList(testClaim));
+
+        List<ClaimDTO> result = claimService.getClaimsByStatus(Claim.ClaimStatus.OPEN);
+
+        assertEquals(1, result.size());
+        assertEquals(Claim.ClaimStatus.OPEN, result.get(0).getStatus());
+        verify(claimRepository, times(1)).findByStatus(Claim.ClaimStatus.OPEN);
+    }
+
+    @Test
+    public void getClaimsByStatus_WhenNoMatches_ReturnsEmptyList() {
+        when(claimRepository.findByStatus(Claim.ClaimStatus.DENIED))
+            .thenReturn(Collections.emptyList());
+
+        assertTrue(claimService.getClaimsByStatus(Claim.ClaimStatus.DENIED).isEmpty());
+    }
+
+    @Test
+    public void getOpenClaimsForAdjuster_QueriesActiveStatusesOnly() {
+        when(claimRepository.findByAssignedAdjusterAndStatusIn(
+                eq("Mike Chen"), anyList()))
+            .thenReturn(Arrays.asList(testClaim));
+
+        List<ClaimDTO> result = claimService.getOpenClaimsForAdjuster("Mike Chen");
+
+        assertEquals(1, result.size());
+        assertEquals("Mike Chen", result.get(0).getAssignedAdjuster());
+
+        ArgumentCaptor<List<Claim.ClaimStatus>> captor = ArgumentCaptor.forClass(List.class);
+        verify(claimRepository).findByAssignedAdjusterAndStatusIn(eq("Mike Chen"), captor.capture());
+        assertEquals(Arrays.asList(Claim.ClaimStatus.OPEN,
+                                   Claim.ClaimStatus.IN_REVIEW,
+                                   Claim.ClaimStatus.APPROVED),
+                     captor.getValue());
+    }
+
+    @Test
+    public void getOpenClaimsForAdjuster_WhenNoneAssigned_ReturnsEmptyList() {
+        when(claimRepository.findByAssignedAdjusterAndStatusIn(eq("Nobody"), anyList()))
+            .thenReturn(Collections.emptyList());
+
+        assertTrue(claimService.getOpenClaimsForAdjuster("Nobody").isEmpty());
     }
 
     // --------------------------------------------------------
