@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.kemper.insurance.exception.ResourceNotFoundException;
+import com.kemper.insurance.model.dto.ClaimDTO;
 import com.kemper.insurance.model.dto.PolicyDTO;
+import com.kemper.insurance.model.entity.Claim;
 import com.kemper.insurance.model.entity.Policy;
 import com.kemper.insurance.service.ClaimService;
 import com.kemper.insurance.service.PolicyService;
@@ -243,5 +245,54 @@ public class PolicyControllerTest {
                .andExpect(jsonPath("$.success", is(true)));
 
         verify(policyService, times(1)).deletePolicy(1L);
+    }
+
+    // --------------------------------------------------------
+    // GET /api/policies/{id}/claims
+    // --------------------------------------------------------
+
+    @Test
+    public void getClaimsForPolicy_WhenPolicyExists_ReturnsClaims() throws Exception {
+        ClaimDTO claimDTO = new ClaimDTO();
+        claimDTO.setId(2L);
+        claimDTO.setClaimNumber("CL-000001");
+        claimDTO.setPolicyId(1L);
+        claimDTO.setPolicyNumber("KP-000001");
+        claimDTO.setClaimantName("Sarah Johnson");
+        claimDTO.setStatus(Claim.ClaimStatus.OPEN);
+
+        when(policyService.getPolicyById(1L)).thenReturn(testPolicyDTO);
+        when(claimService.getClaimsByPolicy(1L)).thenReturn(Arrays.asList(claimDTO));
+
+        mockMvc.perform(get("/api/policies/1/claims"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.success", is(true)))
+               .andExpect(jsonPath("$.data", hasSize(1)))
+               .andExpect(jsonPath("$.data[0].claimNumber", is("CL-000001")));
+
+        // The policy is looked up first so unknown policies surface as 404
+        verify(policyService, times(1)).getPolicyById(1L);
+        verify(claimService, times(1)).getClaimsByPolicy(1L);
+    }
+
+    @Test
+    public void getClaimsForPolicy_WhenPolicyHasNoClaims_ReturnsEmptyList() throws Exception {
+        when(policyService.getPolicyById(1L)).thenReturn(testPolicyDTO);
+        when(claimService.getClaimsByPolicy(1L)).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/api/policies/1/claims"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.data", hasSize(0)));
+    }
+
+    @Test
+    public void getClaimsForPolicy_WhenPolicyMissing_Returns404AndSkipsClaimLookup() throws Exception {
+        when(policyService.getPolicyById(99L))
+            .thenThrow(new ResourceNotFoundException("Policy", "id", 99L));
+
+        mockMvc.perform(get("/api/policies/99/claims"))
+               .andExpect(status().isNotFound());
+
+        verify(claimService, times(0)).getClaimsByPolicy(99L);
     }
 }
