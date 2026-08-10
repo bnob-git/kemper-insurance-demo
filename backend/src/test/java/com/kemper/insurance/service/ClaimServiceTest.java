@@ -264,4 +264,76 @@ public class ClaimServiceTest {
 
         claimService.updateClaim(1L, updateRequest); // Should throw
     }
+
+    // --------------------------------------------------------
+    // getClaimsByPolicy
+    // --------------------------------------------------------
+
+    @Test
+    public void getClaimsByPolicy_ReturnsMappedDTOList() {
+        when(claimRepository.findByPolicyId(1L)).thenReturn(Arrays.asList(testClaim));
+
+        List<ClaimDTO> result = claimService.getClaimsByPolicy(1L);
+
+        assertEquals(1, result.size());
+        assertEquals("CL-000001", result.get(0).getClaimNumber());
+        assertEquals(Long.valueOf(1L), result.get(0).getPolicyId());
+    }
+
+    @Test
+    public void getClaimsByPolicy_WhenPolicyHasNoClaims_ReturnsEmptyList() {
+        when(claimRepository.findByPolicyId(99L)).thenReturn(Collections.emptyList());
+
+        assertTrue(claimService.getClaimsByPolicy(99L).isEmpty());
+    }
+
+    // --------------------------------------------------------
+    // getClaimsByStatus
+    // --------------------------------------------------------
+
+    @Test
+    public void getClaimsByStatus_ReturnsOnlyClaimsWithThatStatus() {
+        when(claimRepository.findByStatus(Claim.ClaimStatus.OPEN)).thenReturn(Arrays.asList(testClaim));
+
+        List<ClaimDTO> result = claimService.getClaimsByStatus(Claim.ClaimStatus.OPEN);
+
+        assertEquals(1, result.size());
+        assertEquals(Claim.ClaimStatus.OPEN, result.get(0).getStatus());
+        verify(claimRepository, times(1)).findByStatus(Claim.ClaimStatus.OPEN);
+    }
+
+    @Test
+    public void getClaimsByStatus_WhenNoneMatch_ReturnsEmptyList() {
+        when(claimRepository.findByStatus(Claim.ClaimStatus.DENIED)).thenReturn(Collections.emptyList());
+
+        assertTrue(claimService.getClaimsByStatus(Claim.ClaimStatus.DENIED).isEmpty());
+    }
+
+    // --------------------------------------------------------
+    // getOpenClaimsForAdjuster
+    // --------------------------------------------------------
+
+    @Test
+    public void getOpenClaimsForAdjuster_QueriesOnlyActiveStatuses() {
+        List<Claim.ClaimStatus> activeStatuses = Arrays.asList(
+            Claim.ClaimStatus.OPEN, Claim.ClaimStatus.IN_REVIEW, Claim.ClaimStatus.APPROVED);
+        when(claimRepository.findByAssignedAdjusterAndStatusIn("Mike Chen", activeStatuses))
+            .thenReturn(Arrays.asList(testClaim));
+
+        List<ClaimDTO> result = claimService.getOpenClaimsForAdjuster("Mike Chen");
+
+        assertEquals(1, result.size());
+        assertEquals("Mike Chen", result.get(0).getAssignedAdjuster());
+        verify(claimRepository, times(1))
+            .findByAssignedAdjusterAndStatusIn("Mike Chen", activeStatuses);
+    }
+
+    @Test
+    public void getOpenClaimsForAdjuster_WhenAdjusterHasNoClaims_ReturnsEmptyList() {
+        when(claimRepository.findByAssignedAdjusterAndStatusIn(
+                org.mockito.ArgumentMatchers.eq("Unknown Adjuster"), any()))
+            .thenReturn(Collections.emptyList());
+
+        assertTrue(claimService.getOpenClaimsForAdjuster("Unknown Adjuster").isEmpty());
+    }
 }
